@@ -1,0 +1,42 @@
+[
+  {
+    "query": "劳动合同法 第四十七条 经济补偿",
+    "expected": "statute_labor_047"
+  },
+  {
+    "query": "劳动合同法实施条例 第二十条 上一个月的工资标准",
+    "expected": "statute_labor_reg_020"
+  },
+  {
+    "query": "民法典 第七百一十二条 维修义务",
+    "expected": "statute_civil_712"
+  },
+  {
+    "query": "民法典 第六百七十条 预先扣除利息",
+    "expected": "statute_civil_670"
+  },
+  {
+    "query": "民间借贷 第二十五条 一年期贷款市场报价利率四倍",
+    "expected": "statute_loan_025"
+  },
+  {
+    "query": "劳动争议司法解释（二）第十九条 社会保险",
+    "expected": "statute_law_89a38482_0019"
+  },
+  {
+    "query": "指导案例237号 确认劳动关系",
+    "expected": "case_guiding_237"
+  },
+  {
+    "query": "指导案例190号 竞业限制",
+    "expected": "case_guiding_190"
+  },
+  {
+    "query": "劳动合同法 第十九条 试用期",
+    "expected": "statute_labor_019"
+  },
+  {
+    "query": "民法典第五百八十五条 违约金",
+    "expected": "statute_civil_585"
+  }
+]

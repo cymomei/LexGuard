@@ -1,0 +1,1067 @@
+{
+  "statutes": {
+    "《中华人民共和国民法典》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808081729d1efe01729d50b5c500bf&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8",
+      "input": "laws/civil-code.json",
+      "source_id": "ff808081729d1efe01729d50b5c500bf",
+      "effective_date": "2021-01-01"
+    },
+    "《中华人民共和国劳动法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8080816f135f46016f20f16ee11737&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%B3%E5%8A%A8%E6%B3%95",
+      "input": "laws/labor-law.json",
+      "source_id": "ff8080816f135f46016f20f16ee11737",
+      "effective_date": "2018-12-29"
+    },
+    "《中华人民共和国劳动合同法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf74d7106b3&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95",
+      "input": "laws/labor-contract-law.json",
+      "source_id": "2c909fdd678bf17901678bf74d7106b3",
+      "effective_date": "2013-07-01"
+    },
+    "《中华人民共和国劳动争议调解仲裁法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf64f28039d&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%B3%E5%8A%A8%E4%BA%89%E8%AE%AE%E8%B0%83%E8%A7%A3%E4%BB%B2%E8%A3%81%E6%B3%95",
+      "input": "laws/labor-dispute-mediation-arbitration-law.json",
+      "source_id": "2c909fdd678bf17901678bf64f28039d",
+      "effective_date": "2008-05-01"
+    },
+    "《中华人民共和国社会保险法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8080816f135f46016f210989b9179a&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E7%A4%BE%E4%BC%9A%E4%BF%9D%E9%99%A9%E6%B3%95",
+      "input": "laws/social-insurance-law.json",
+      "source_id": "ff8080816f135f46016f210989b9179a",
+      "effective_date": "2018-12-29"
+    },
+    "《中华人民共和国工会法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8081817f072a2e017f0ae1a7f600f0&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%B7%A5%E4%BC%9A%E6%B3%95",
+      "input": "laws/trade-union-law.json",
+      "source_id": "ff8081817f072a2e017f0ae1a7f600f0",
+      "effective_date": "2022-01-01"
+    },
+    "《中华人民共和国就业促进法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf7b34f07df&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%B0%B1%E4%B8%9A%E4%BF%83%E8%BF%9B%E6%B3%95",
+      "input": "laws/law-a7458586db.json",
+      "source_id": "2c909fdd678bf17901678bf7b34f07df",
+      "effective_date": "2015-04-24"
+    },
+    "《中华人民共和国消费者权益保护法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf7670606ef&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B6%88%E8%B4%B9%E8%80%85%E6%9D%83%E7%9B%8A%E4%BF%9D%E6%8A%A4%E6%B3%95",
+      "input": "laws/consumer-rights-protection-law.json",
+      "source_id": "2c909fdd678bf17901678bf7670606ef",
+      "effective_date": "2014-03-15"
+    },
+    "《中华人民共和国公司法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8081818c9108eb018cb6922f750c07&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%85%AC%E5%8F%B8%E6%B3%95",
+      "input": "laws/company-law.json",
+      "source_id": "ff8081818c9108eb018cb6922f750c07",
+      "effective_date": "2024-07-01"
+    },
+    "《中华人民共和国保险法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf7c4060811&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E4%BF%9D%E9%99%A9%E6%B3%95",
+      "input": "laws/insurance-law.json",
+      "source_id": "2c909fdd678bf17901678bf7c4060811",
+      "effective_date": "2015-04-24"
+    },
+    "《中华人民共和国电子商务法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf8af050b81&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E7%94%B5%E5%AD%90%E5%95%86%E5%8A%A1%E6%B3%95",
+      "input": "laws/e-commerce-law.json",
+      "source_id": "2c909fdd678bf17901678bf8af050b81",
+      "effective_date": "2019-01-01"
+    },
+    "《中华人民共和国妇女权益保障法》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181841257210184281512de0eec&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%A6%87%E5%A5%B3%E6%9D%83%E7%9B%8A%E4%BF%9D%E9%9A%9C%E6%B3%95",
+      "input": "laws/women-rights-protection-law.json",
+      "source_id": "ff808181841257210184281512de0eec",
+      "effective_date": "2023-01-01"
+    },
+    "《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e75f88017800739d621b12&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E5%8A%B3%E5%8A%A8%E4%BA%89%E8%AE%AE%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-laodong-1.json",
+      "source_id": "ff80808177e75f88017800739d621b12",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理劳动争议案件适用法律问题的解释（二）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80818198a7eafa0199329bcc11687f&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E5%8A%B3%E5%8A%A8%E4%BA%89%E8%AE%AE%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%BA%8C%EF%BC%89",
+      "input": "laws/sfjs-laodong-2.json",
+      "source_id": "ff80818198a7eafa0199329bcc11687f",
+      "effective_date": "2025-09-01"
+    },
+    "《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799df4000179b0988b7717e5&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E6%B0%91%E9%97%B4%E5%80%9F%E8%B4%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%84%E5%AE%9A",
+      "input": "laws/sfjs-jiedai.json",
+      "source_id": "ff808181799df4000179b0988b7717e5",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》总则编若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80818181cdceb30181d2c0af9e2339&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E6%80%BB%E5%88%99%E7%BC%96%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-mfd-zongze.json",
+      "source_id": "ff80818181cdceb30181d2c0af9e2339",
+      "effective_date": "2022-03-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e757ac017800561d541abb&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E6%97%B6%E9%97%B4%E6%95%88%E5%8A%9B%E7%9A%84%E8%8B%A5%E5%B9%B2%E8%A7%84%E5%AE%9A",
+      "input": "laws/sfjs-mfd-shijian.json",
+      "source_id": "ff80808177e757ac017800561d541abb",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》物权编的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e75f880178006e5ae91ae3&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%89%A9%E6%9D%83%E7%BC%96%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-mfd-wuquan.json",
+      "source_id": "ff80808177e75f880178006e5ae91ae3",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8081818c24e05b018c814e6de45ab5&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E5%90%88%E5%90%8C%E7%BC%96%E9%80%9A%E5%88%99%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-mfd-hetong.json",
+      "source_id": "ff8081818c24e05b018c814e6de45ab5",
+      "effective_date": "2023-12-05"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e757ac01780077d2291b77&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E6%9C%89%E5%85%B3%E6%8B%85%E4%BF%9D%E5%88%B6%E5%BA%A6%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-danbao.json",
+      "source_id": "ff80808177e757ac01780077d2291b77",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e75f880178006736f21aaf&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E5%A9%9A%E5%A7%BB%E5%AE%B6%E5%BA%AD%E7%BC%96%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-mfd-hunyin-1.json",
+      "source_id": "ff80808177e75f880178006736f21aaf",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（二）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181981cf0ec019831790a392ff0&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E5%A9%9A%E5%A7%BB%E5%AE%B6%E5%BA%AD%E7%BC%96%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%BA%8C%EF%BC%89",
+      "input": "laws/sfjs-mfd-hunyin-2.json",
+      "source_id": "ff808181981cf0ec019831790a392ff0",
+      "effective_date": "2025-02-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》继承编的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e75f880178006a30861ac3&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%BB%A7%E6%89%BF%E7%BC%96%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-mfd-jicheng.json",
+      "source_id": "ff80808177e75f880178006a30861ac3",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于适用《中华人民共和国民法典》侵权责任编的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181923a4d0c019240cdec8b09f8&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E9%80%82%E7%94%A8%E3%80%8A%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E4%BE%B5%E6%9D%83%E8%B4%A3%E4%BB%BB%E7%BC%96%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-mfd-qinquan.json",
+      "source_id": "ff808181923a4d0c019240cdec8b09f8",
+      "effective_date": "2024-09-27"
+    },
+    "《最高人民法院关于审理买卖合同纠纷案件适用法律问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799def980179b09685cf1802&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E4%B9%B0%E5%8D%96%E5%90%88%E5%90%8C%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-maimai.json",
+      "source_id": "ff808181799def980179b09685cf1802",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理商品房买卖合同纠纷案件适用法律若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799def980179b09c45801846&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E5%95%86%E5%93%81%E6%88%BF%E4%B9%B0%E5%8D%96%E5%90%88%E5%90%8C%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-shangpinfang.json",
+      "source_id": "ff808181799def980179b09c45801846",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799df4000179b08eafc8176e&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E5%9F%8E%E9%95%87%E6%88%BF%E5%B1%8B%E7%A7%9F%E8%B5%81%E5%90%88%E5%90%8C%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E5%85%B7%E4%BD%93%E5%BA%94%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-27244ba301.json",
+      "source_id": "ff808181799df4000179b08eafc8176e",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799def980179b0a439a318c3&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E7%89%A9%E4%B8%9A%E6%9C%8D%E5%8A%A1%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-660c68b2e6.json",
+      "source_id": "ff808181799def980179b0a439a318c3",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80808177e757ac0178006f0efe1b55&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E5%BB%BA%E8%AE%BE%E5%B7%A5%E7%A8%8B%E6%96%BD%E5%B7%A5%E5%90%88%E5%90%8C%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-jianshe.json",
+      "source_id": "ff80808177e757ac0178006f0efe1b55",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理人身损害赔偿案件适用法律若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff80818181d823c50181ffd1b39b5e54&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E4%BA%BA%E8%BA%AB%E6%8D%9F%E5%AE%B3%E8%B5%94%E5%81%BF%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-renshen.json",
+      "source_id": "ff80818181d823c50181ffd1b39b5e54",
+      "effective_date": "2022-05-01"
+    },
+    "《最高人民法院关于确定民事侵权精神损害赔偿责任若干问题的解释》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799df6140179abacd81117d3&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E7%A1%AE%E5%AE%9A%E6%B0%91%E4%BA%8B%E4%BE%B5%E6%9D%83%E7%B2%BE%E7%A5%9E%E6%8D%9F%E5%AE%B3%E8%B5%94%E5%81%BF%E8%B4%A3%E4%BB%BB%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A",
+      "input": "laws/sfjs-d15b79e582.json",
+      "source_id": "ff808181799df6140179abacd81117d3",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理民事案件适用诉讼时效制度若干问题的规定》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808181799def980179b09931031825&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E6%B0%91%E4%BA%8B%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E8%AF%89%E8%AE%BC%E6%97%B6%E6%95%88%E5%88%B6%E5%BA%A6%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%84%E5%AE%9A",
+      "input": "laws/sfjs-e46dfc0900.json",
+      "source_id": "ff808181799def980179b09931031825",
+      "effective_date": "2021-01-01"
+    },
+    "《最高人民法院关于审理食品安全民事纠纷案件适用法律若干问题的解释（一）》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff808081777d07c50177d837054c61da&title=%E6%9C%80%E9%AB%98%E4%BA%BA%E6%B0%91%E6%B3%95%E9%99%A2%E5%85%B3%E4%BA%8E%E5%AE%A1%E7%90%86%E9%A3%9F%E5%93%81%E5%AE%89%E5%85%A8%E6%B0%91%E4%BA%8B%E7%BA%A0%E7%BA%B7%E6%A1%88%E4%BB%B6%E9%80%82%E7%94%A8%E6%B3%95%E5%BE%8B%E8%8B%A5%E5%B9%B2%E9%97%AE%E9%A2%98%E7%9A%84%E8%A7%A3%E9%87%8A%EF%BC%88%E4%B8%80%EF%BC%89",
+      "input": "laws/sfjs-7c37a4e9eb.json",
+      "source_id": "ff808081777d07c50177d837054c61da",
+      "effective_date": "2021-01-01"
+    },
+    "《中华人民共和国合同法》": {
+      "url": "https://www.audit.gov.cn/n7/n34/n58/c109664/content.html",
+      "input": "LexGuard seed / LawRefBook",
+      "失效日期": "2021-01-01"
+    },
+    "《中华人民共和国婚姻法》": {
+      "url": "https://public.huiji.gov.cn/D0107Y/1270136.jhtml",
+      "input": "LexGuard seed / LawRefBook",
+      "失效日期": "2021-01-01"
+    },
+    "《中华人民共和国劳动合同法实施条例》": {
+      "url": "https://flk.npc.gov.cn/detail?id=ff8080816f3cbb3c016f40927caf049c&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B",
+      "input": "laws/xzfg-ec5eb2c922.json",
+      "source_id": "ff8080816f3cbb3c016f40927caf049c",
+      "effective_date": "2008-09-18"
+    }
+  },
+  "cases": {
+    "case_guiding_001": {
+      "input": "guiding-cases/guiding-1.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/4214.html",
+      "issued": "2011-12-20",
+      "web_date": "2012-01-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2011年12月20日发布）"
+    },
+    "case_guiding_002": {
+      "input": "guiding-cases/guiding-2.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/4215.html",
+      "issued": "2011-12-20",
+      "web_date": "2012-01-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2011年12月20日发布）"
+    },
+    "case_guiding_007": {
+      "input": "guiding-cases/guiding-7.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/4220.html",
+      "issued": "2012-04-09",
+      "web_date": "2012-04-10",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2012年4月9日发布）"
+    },
+    "case_guiding_008": {
+      "input": "guiding-cases/guiding-8.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/4221.html",
+      "issued": "2012-04-09",
+      "web_date": "2012-04-10",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2012年4月9日发布）"
+    },
+    "case_guiding_010": {
+      "input": "guiding-cases/guiding-10.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13307.html",
+      "issued": "2012-09-18",
+      "web_date": "2012-09-26",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2012年9月18日发布）"
+    },
+    "case_guiding_015": {
+      "input": "guiding-cases/guiding-15.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13321.html",
+      "issued": "2013-01-31",
+      "web_date": "2013-02-07",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2013年1月31日发布）"
+    },
+    "case_guiding_017": {
+      "input": "guiding-cases/guiding-17.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/6003.html",
+      "issued": "2013-11-08",
+      "web_date": "2013-11-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2013年11月8日发布）"
+    },
+    "case_guiding_018": {
+      "input": "guiding-cases/guiding-18.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/6002.html",
+      "issued": "2013-11-08",
+      "web_date": "2013-11-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2013年11月8日发布）"
+    },
+    "case_guiding_019": {
+      "input": "guiding-cases/guiding-19.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/6001.html",
+      "issued": "2013-11-08",
+      "web_date": "2013-11-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2013年11月8日发布）"
+    },
+    "case_guiding_023": {
+      "input": "guiding-cases/guiding-23.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13326.html",
+      "issued": "2014-01-26",
+      "web_date": "2014-01-29",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年1月26日发布）"
+    },
+    "case_guiding_024": {
+      "input": "guiding-cases/guiding-24.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13327.html",
+      "issued": "2014-01-26",
+      "web_date": "2014-01-29",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年1月26日发布）"
+    },
+    "case_guiding_025": {
+      "input": "guiding-cases/guiding-25.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13329.html",
+      "issued": "2014-01-26",
+      "web_date": "2014-01-29",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年1月26日发布）"
+    },
+    "case_guiding_030": {
+      "input": "guiding-cases/guiding-30.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13347.html",
+      "issued": "2014-06-26",
+      "web_date": "2014-07-05",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年6月26日发布）"
+    },
+    "case_guiding_031": {
+      "input": "guiding-cases/guiding-31.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13350.html",
+      "issued": "2014-06-23",
+      "web_date": "2014-07-05",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年6月23日发布）"
+    },
+    "case_guiding_033": {
+      "input": "guiding-cases/guiding-33.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13230.html",
+      "issued": "2014-12-18",
+      "web_date": "2014-12-18",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年12月18日发布）"
+    },
+    "case_guiding_034": {
+      "input": "guiding-cases/guiding-34.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13231.html",
+      "issued": "2014-12-18",
+      "web_date": "2014-12-18",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年12月18日发布）"
+    },
+    "case_guiding_035": {
+      "input": "guiding-cases/guiding-35.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13232.html",
+      "issued": "2014-12-18",
+      "web_date": "2014-12-18",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年12月18日发布）"
+    },
+    "case_guiding_036": {
+      "input": "guiding-cases/guiding-36.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13233.html",
+      "issued": "2014-12-18",
+      "web_date": "2014-12-18",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年12月18日发布）"
+    },
+    "case_guiding_037": {
+      "input": "guiding-cases/guiding-37.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/13234.html",
+      "issued": "2014-12-18",
+      "web_date": "2014-12-18",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2014年12月18日发布）"
+    },
+    "case_guiding_046": {
+      "input": "guiding-cases/guiding-46.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14244.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "（最高人民法院审判委员会讨论通过2015年4月15日发布）"
+    },
+    "case_guiding_047": {
+      "input": "guiding-cases/guiding-47.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14245.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "（最高人民法院审判委员会讨论通过2015年4月15日发布）"
+    },
+    "case_guiding_048": {
+      "input": "guiding-cases/guiding-48.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14246.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "（最高人民法院审判委员会讨论通过2015年4月15日发布）"
+    },
+    "case_guiding_049": {
+      "input": "guiding-cases/guiding-49.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14247.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "（最高人民法院审判委员会讨论通过2015年4月15日发布）"
+    },
+    "case_guiding_050": {
+      "input": "guiding-cases/guiding-50.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14248.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "（最高人民法院审判委员会讨论通过2015年4月15日发布）"
+    },
+    "case_guiding_051": {
+      "input": "guiding-cases/guiding-51.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14249.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "(最高人民法院审判委员会讨论通过2015年4月15日发布)"
+    },
+    "case_guiding_052": {
+      "input": "guiding-cases/guiding-52.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/14250.html",
+      "issued": "2015-04-15",
+      "web_date": "2015-04-23",
+      "issued_line": "(最高人民法院审判委员会讨论通过2015年4月15日发布)"
+    },
+    "case_guiding_053": {
+      "input": "guiding-cases/guiding-53.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/16095.html",
+      "issued": "2015-11-19",
+      "web_date": "2015-11-26",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2015年11月19日发布）"
+    },
+    "case_guiding_054": {
+      "input": "guiding-cases/guiding-54.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/16096.html",
+      "issued": "2015-11-19",
+      "web_date": "2015-11-26",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2015年11月19日发布）"
+    },
+    "case_guiding_055": {
+      "input": "guiding-cases/guiding-55.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/16097.html",
+      "issued": "2015-11-19",
+      "web_date": "2015-11-26",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2015年11月19日发布）"
+    },
+    "case_guiding_056": {
+      "input": "guiding-cases/guiding-56.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/16098.html",
+      "issued": "2015-11-19",
+      "web_date": "2015-11-26",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2015年11月19日发布）"
+    },
+    "case_guiding_057": {
+      "input": "guiding-cases/guiding-57.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27501.html",
+      "issued": "2016-05-20",
+      "web_date": "2016-06-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年5月20日发布）"
+    },
+    "case_guiding_058": {
+      "input": "guiding-cases/guiding-58.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27511.html",
+      "issued": "2016-05-20",
+      "web_date": "2016-06-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年5月20日发布）"
+    },
+    "case_guiding_064": {
+      "input": "guiding-cases/guiding-64.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27571.html",
+      "issued": "2016-06-30",
+      "web_date": "2016-07-05",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年6月30日发布）"
+    },
+    "case_guiding_065": {
+      "input": "guiding-cases/guiding-65.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27811.html",
+      "issued": "2016-09-19",
+      "web_date": "2016-09-30",
+      "issued_line": "(最高人民法院审判委员会讨论通过 2016年9月19日发布)"
+    },
+    "case_guiding_067": {
+      "input": "guiding-cases/guiding-67.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27831.html",
+      "issued": "2016-09-19",
+      "web_date": "2016-09-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年9月19日发布）"
+    },
+    "case_guiding_068": {
+      "input": "guiding-cases/guiding-68.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/27841.html",
+      "issued": "2016-09-19",
+      "web_date": "2016-09-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年9月19日发布）"
+    },
+    "case_guiding_072": {
+      "input": "guiding-cases/guiding-72.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/34292.html",
+      "issued": "2016-12-28",
+      "web_date": "2017-01-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年12月28日发布）"
+    },
+    "case_guiding_073": {
+      "input": "guiding-cases/guiding-73.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/34302.html",
+      "issued": "2016-12-28",
+      "web_date": "2017-01-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年12月28日发布）"
+    },
+    "case_guiding_074": {
+      "input": "guiding-cases/guiding-74.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/34312.html",
+      "issued": "2016-12-28",
+      "web_date": "2017-01-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年12月28日发布）"
+    },
+    "case_guiding_075": {
+      "input": "guiding-cases/guiding-75.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/34322.html",
+      "issued": "2016-12-28",
+      "web_date": "2017-01-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2016年12月28日发布）"
+    },
+    "case_guiding_078": {
+      "input": "guiding-cases/guiding-78.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37612.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_079": {
+      "input": "guiding-cases/guiding-79.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37622.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_080": {
+      "input": "guiding-cases/guiding-80.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37632.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_081": {
+      "input": "guiding-cases/guiding-81.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37642.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_082": {
+      "input": "guiding-cases/guiding-82.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37652.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_083": {
+      "input": "guiding-cases/guiding-83.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37662.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_084": {
+      "input": "guiding-cases/guiding-84.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37672.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_085": {
+      "input": "guiding-cases/guiding-85.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37682.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_086": {
+      "input": "guiding-cases/guiding-86.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/37692.html",
+      "issued": "2017-03-06",
+      "web_date": "2017-03-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2017年3月6日发布）"
+    },
+    "case_guiding_092": {
+      "input": "guiding-cases/guiding-92.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/74142.html",
+      "issued": "2017-11-15",
+      "web_date": "2017-11-24",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2017年11月15日发布）"
+    },
+    "case_guiding_095": {
+      "input": "guiding-cases/guiding-95.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/104282.html",
+      "issued": "2018-06-20",
+      "web_date": "2018-06-27",
+      "issued_line": "（最高人民法院审判委员会讨论通过2018年6月20日发布）"
+    },
+    "case_guiding_096": {
+      "input": "guiding-cases/guiding-96.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/104292.html",
+      "issued": "2018-06-20",
+      "web_date": "2018-06-27",
+      "issued_line": "（最高人民法院审判委员会讨论通过2018年6月20日发布）"
+    },
+    "case_guiding_100": {
+      "input": "guiding-cases/guiding-100.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/136391.html",
+      "issued": "2018-12-19",
+      "web_date": "2018-12-19",
+      "issued_line": "（最高人民法院审判委员会讨论通过2018年12月19日发布）"
+    },
+    "case_guiding_107": {
+      "input": "guiding-cases/guiding-107.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143372.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_108": {
+      "input": "guiding-cases/guiding-108.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143382.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_109": {
+      "input": "guiding-cases/guiding-109.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143392.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_110": {
+      "input": "guiding-cases/guiding-110.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143402.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_111": {
+      "input": "guiding-cases/guiding-111.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143412.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_112": {
+      "input": "guiding-cases/guiding-112.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/143422.html",
+      "issued": "2019-02-25",
+      "web_date": "2019-02-25",
+      "issued_line": "（最高人民法院审判委员会讨论通过2019年2月25日发布）"
+    },
+    "case_guiding_115": {
+      "input": "guiding-cases/guiding-115.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216771.html",
+      "issued": "2019-12-24",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月24日发布）"
+    },
+    "case_guiding_127": {
+      "input": "guiding-cases/guiding-127.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216891.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_128": {
+      "input": "guiding-cases/guiding-128.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216901.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_129": {
+      "input": "guiding-cases/guiding-129.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216911.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_130": {
+      "input": "guiding-cases/guiding-130.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216921.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_131": {
+      "input": "guiding-cases/guiding-131.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216931.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_132": {
+      "input": "guiding-cases/guiding-132.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216941.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_134": {
+      "input": "guiding-cases/guiding-134.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216961.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_135": {
+      "input": "guiding-cases/guiding-135.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/216971.html",
+      "issued": "2019-12-26",
+      "web_date": "2020-01-14",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2019年12月26日发布）"
+    },
+    "case_guiding_142": {
+      "input": "guiding-cases/guiding-142.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/263591.html",
+      "issued": "2020-10-09",
+      "web_date": "2020-10-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2020年10月9日发布）"
+    },
+    "case_guiding_143": {
+      "input": "guiding-cases/guiding-143.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/263601.html",
+      "issued": "2020-10-09",
+      "web_date": "2020-10-16",
+      "issued_line": "（最高人民法院审判委员会讨论通过2020年10月9日发布）"
+    },
+    "case_guiding_148": {
+      "input": "guiding-cases/guiding-148.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288591.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_149": {
+      "input": "guiding-cases/guiding-149.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288601.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_150": {
+      "input": "guiding-cases/guiding-150.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288611.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_151": {
+      "input": "guiding-cases/guiding-151.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288621.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_152": {
+      "input": "guiding-cases/guiding-152.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288631.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_153": {
+      "input": "guiding-cases/guiding-153.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288641.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_154": {
+      "input": "guiding-cases/guiding-154.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288651.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_155": {
+      "input": "guiding-cases/guiding-155.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288661.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_156": {
+      "input": "guiding-cases/guiding-156.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/288671.html",
+      "issued": "2021-02-19",
+      "web_date": "2021-03-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过2021年2月19日发布）"
+    },
+    "case_guiding_157": {
+      "input": "guiding-cases/guiding-157.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/316211.html",
+      "issued": "2021-07-23",
+      "web_date": "2021-07-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年7月23日发布）"
+    },
+    "case_guiding_158": {
+      "input": "guiding-cases/guiding-158.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/316221.html",
+      "issued": "2021-07-23",
+      "web_date": "2021-07-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年7月23日发布）"
+    },
+    "case_guiding_159": {
+      "input": "guiding-cases/guiding-159.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/316231.html",
+      "issued": "2021-07-23",
+      "web_date": "2021-07-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年7月23日发布）"
+    },
+    "case_guiding_160": {
+      "input": "guiding-cases/guiding-160.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/316241.html",
+      "issued": "2021-07-23",
+      "web_date": "2021-07-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年7月23日发布）"
+    },
+    "case_guiding_161": {
+      "input": "guiding-cases/guiding-161.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/316251.html",
+      "issued": "2021-07-23",
+      "web_date": "2021-07-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年7月23日发布）"
+    },
+    "case_guiding_163": {
+      "input": "guiding-cases/guiding-163.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/325571.html",
+      "issued": "2021-09-18",
+      "web_date": "2021-10-09",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年9月18日发布）"
+    },
+    "case_guiding_164": {
+      "input": "guiding-cases/guiding-164.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/325581.html",
+      "issued": "2021-09-18",
+      "web_date": "2021-10-09",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年9月18日发布）"
+    },
+    "case_guiding_165": {
+      "input": "guiding-cases/guiding-165.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/325591.html",
+      "issued": "2021-09-18",
+      "web_date": "2021-10-09",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年9月18日发布）"
+    },
+    "case_guiding_166": {
+      "input": "guiding-cases/guiding-166.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331171.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_167": {
+      "input": "guiding-cases/guiding-167.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331181.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_168": {
+      "input": "guiding-cases/guiding-168.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331191.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_169": {
+      "input": "guiding-cases/guiding-169.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331201.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_170": {
+      "input": "guiding-cases/guiding-170.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331211.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_171": {
+      "input": "guiding-cases/guiding-171.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/331221.html",
+      "issued": "2021-11-09",
+      "web_date": "2021-11-11",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年11月9日发布）"
+    },
+    "case_guiding_173": {
+      "input": "guiding-cases/guiding-173.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/334691.html",
+      "issued": "2021-12-01",
+      "web_date": "2021-12-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年12月1日发布）"
+    },
+    "case_guiding_174": {
+      "input": "guiding-cases/guiding-174.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/334701.html",
+      "issued": "2021-12-01",
+      "web_date": "2021-12-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年12月1日发布）"
+    },
+    "case_guiding_175": {
+      "input": "guiding-cases/guiding-175.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/334711.html",
+      "issued": "2021-12-01",
+      "web_date": "2021-12-03",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2021年12月1日发布）"
+    },
+    "case_guiding_179": {
+      "input": "guiding-cases/guiding-179.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364631.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_180": {
+      "input": "guiding-cases/guiding-180.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364641.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_181": {
+      "input": "guiding-cases/guiding-181.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364651.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_182": {
+      "input": "guiding-cases/guiding-182.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364661.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_183": {
+      "input": "guiding-cases/guiding-183.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364671.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_184": {
+      "input": "guiding-cases/guiding-184.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364681.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_185": {
+      "input": "guiding-cases/guiding-185.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/364691.html",
+      "issued": "2022-07-04",
+      "web_date": "2022-07-06",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年7月4日发布）"
+    },
+    "case_guiding_189": {
+      "input": "guiding-cases/guiding-189.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/382481.html",
+      "issued": "2022-12-08",
+      "web_date": "2022-12-09",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2022年12月8日发布）"
+    },
+    "case_guiding_190": {
+      "input": "guiding-cases/guiding-190.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/382491.html",
+      "issued": "2022-12-08",
+      "web_date": "2022-12-09",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2022年12月8日发布）"
+    },
+    "case_guiding_196": {
+      "input": "guiding-cases/guiding-196.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/384741.html",
+      "issued": "2022-12-27",
+      "web_date": "2022-12-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2022年12月27日发布）"
+    },
+    "case_guiding_197": {
+      "input": "guiding-cases/guiding-197.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/384751.html",
+      "issued": "2022-12-27",
+      "web_date": "2022-12-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2022年12月27日发布）"
+    },
+    "case_guiding_198": {
+      "input": "guiding-cases/guiding-198.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/384761.html",
+      "issued": "2022-12-27",
+      "web_date": "2022-12-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2022年12月27日发布）"
+    },
+    "case_guiding_201": {
+      "input": "guiding-cases/guiding-201.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/384791.html",
+      "issued": "2022-12-27",
+      "web_date": "2022-12-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过2022年12月27日发布）"
+    },
+    "case_guiding_227": {
+      "input": "guiding-cases/guiding-227.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/433801.html",
+      "issued": "2024-05-30",
+      "web_date": "2024-05-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2024年5月30日发布）"
+    },
+    "case_guiding_228": {
+      "input": "guiding-cases/guiding-228.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/433811.html",
+      "issued": "2024-05-30",
+      "web_date": "2024-05-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2024年5月30日发布）"
+    },
+    "case_guiding_229": {
+      "input": "guiding-cases/guiding-229.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/433821.html",
+      "issued": "2024-05-30",
+      "web_date": "2024-05-30",
+      "issued_line": "（最高人民法院审判委员会讨论通过 2024年5月30日发布）"
+    },
+    "case_guiding_237": {
+      "input": "guiding-cases/guiding-237.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/450721.html",
+      "issued": "2024-12-20",
+      "web_date": "2024-12-24",
+      "issued_line": "（最高人民法院审判委员会讨论通过2024年12月20日发布）"
+    },
+    "case_guiding_238": {
+      "input": "guiding-cases/guiding-238.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/450731.html",
+      "issued": "2024-12-20",
+      "web_date": "2024-12-24",
+      "issued_line": "（最高人民法院审判委员会讨论通过2024年12月20日发布）"
+    },
+    "case_guiding_239": {
+      "input": "guiding-cases/guiding-239.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/450741.html",
+      "issued": "2024-12-20",
+      "web_date": "2024-12-24",
+      "issued_line": "（最高人民法院审判委员会讨论通过2024年12月20日发布）"
+    },
+    "case_guiding_240": {
+      "input": "guiding-cases/guiding-240.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/450751.html",
+      "issued": "2024-12-20",
+      "web_date": "2024-12-24",
+      "issued_line": "（最高人民法院审判委员会讨论通过2024年12月20日发布）"
+    },
+    "case_guiding_249": {
+      "input": "guiding-cases/guiding-249.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/459211.html",
+      "issued": "2025-03-12",
+      "web_date": "2025-03-13",
+      "issued_line": "（最高人民法院审判委员会讨论通过2025年3月12日发布）"
+    },
+    "case_guiding_264": {
+      "input": "guiding-cases/guiding-264.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/474471.html",
+      "issued": "2025-08-28",
+      "web_date": "2025-08-28",
+      "issued_line": "（最高人民法院审判委员会讨论通过2025年8月28日发布）"
+    },
+    "case_guiding_265": {
+      "input": "guiding-cases/guiding-265.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/474481.html",
+      "issued": "2025-08-28",
+      "web_date": "2025-08-28",
+      "issued_line": "（最高人民法院审判委员会讨论通过2025年8月28日发布）"
+    },
+    "case_guiding_266": {
+      "input": "guiding-cases/guiding-266.json",
+      "source_url": "https://www.court.gov.cn/shenpan/xiangqing/474491.html",
+      "issued": "2025-08-28",
+      "web_date": "2025-08-28",
+      "issued_line": "（最高人民法院审判委员会讨论通过2025年8月28日发布）"
+    }
+  },
+  "checks": {
+    "停止参照": "https://www.court.gov.cn/fabu/xiangqing/282441.html",
+    "停止参照2026": "https://www.court.gov.cn/fabu/xiangqing/508031.html",
+    "废止第一款": "https://www.court.gov.cn/zixun/xiangqing/472691.html",
+    "合同法": "https://www.audit.gov.cn/n7/n34/n58/c109664/content.html",
+    "婚姻法": "https://public.huiji.gov.cn/D0107Y/1270136.jhtml"
+  }
+}

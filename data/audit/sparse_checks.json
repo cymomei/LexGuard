@@ -1,0 +1,122 @@
+[
+  {
+    "query": "劳动合同法 第四十七条 经济补偿",
+    "expected": "statute_labor_047",
+    "top5": [
+      "statute_labor_087",
+      "statute_labor_047",
+      "statute_law_14710166_0041",
+      "statute_labor_contract_law_0097",
+      "statute_law_14710166_0048"
+    ],
+    "rank": 2
+  },
+  {
+    "query": "劳动合同法实施条例 第二十条 上一个月的工资标准",
+    "expected": "statute_labor_reg_020",
+    "top5": [
+      "statute_labor_reg_020",
+      "statute_labor_contract_law_0020",
+      "statute_labor_047",
+      "statute_labor_contract_law_0082",
+      "statute_law_89a38482_0008"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "民法典 第七百一十二条 维修义务",
+    "expected": "statute_civil_712",
+    "top5": [
+      "statute_civil_712",
+      "statute_civil_713",
+      "statute_civil_code_0750",
+      "statute_civil_code_0782",
+      "statute_civil_code_0612"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "民法典 第六百七十条 预先扣除利息",
+    "expected": "statute_civil_670",
+    "top5": [
+      "statute_civil_670",
+      "statute_law_1575d9ff_0026",
+      "statute_civil_code_0677",
+      "statute_civil_676",
+      "statute_civil_code_0674"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "民间借贷 第二十五条 一年期贷款市场报价利率四倍",
+    "expected": "statute_loan_025",
+    "top5": [
+      "statute_loan_025",
+      "statute_law_1575d9ff_0027",
+      "statute_law_1575d9ff_0028",
+      "statute_law_1575d9ff_0029",
+      "statute_law_7143cd35_0026"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "劳动争议司法解释（二）第十九条 社会保险",
+    "expected": "statute_law_89a38482_0019",
+    "top5": [
+      "statute_law_89a38482_0019",
+      "statute_law_14710166_0032",
+      "statute_labor_dispute_arbitration_law_0019",
+      "statute_law_89a38482_0008",
+      "statute_law_89a38482_0021"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "指导案例237号 确认劳动关系",
+    "expected": "case_guiding_237",
+    "top5": [
+      "statute_law_89a38482_0003",
+      "case_guiding_237",
+      "case_guiding_179",
+      "case_guiding_239",
+      "case_guiding_238"
+    ],
+    "rank": 2
+  },
+  {
+    "query": "指导案例190号 竞业限制",
+    "expected": "case_guiding_190",
+    "top5": [
+      "case_guiding_190",
+      "case_guiding_184",
+      "statute_law_14710166_0039",
+      "statute_law_89a38482_0013",
+      "statute_labor_024"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "劳动合同法 第十九条 试用期",
+    "expected": "statute_labor_019",
+    "top5": [
+      "statute_labor_019",
+      "statute_labor_contract_law_0021",
+      "statute_labor_contract_law_0083",
+      "statute_labor_contract_law_0070",
+      "statute_labor_contract_law_0037"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "民法典第五百八十五条 违约金",
+    "expected": "statute_civil_585",
+    "top5": [
+      "statute_law_4761701f_0020",
+      "statute_civil_585",
+      "statute_law_53a9a5fd_0065",
+      "statute_civil_code_0588",
+      "statute_law_53a9a5fd_0055"
+    ],
+    "rank": 2
+  }
+]

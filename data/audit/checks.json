@@ -1,0 +1,50 @@
+{
+  "input_rows": 3296,
+  "input_counts": {
+    "现行有效法条": 3140,
+    "已废止法条": 46,
+    "指导案例": 110
+  },
+  "original_ending_ellipsis": 39,
+  "original_missing_related": 39,
+  "original_missing_results": 22,
+  "original_missing_source": 3296,
+  "repairs": {
+    "分离后续标题": 42,
+    "清除页码": 6,
+    "恢复章节路径": 327,
+    "按发布行修正日期": 96,
+    "案情节选": 44
+  },
+  "added_seed_ids": [
+    "statute_labor_reg_020",
+    "statute_old_contract_200",
+    "statute_old_contract_220"
+  ],
+  "added_cases": [
+    201,
+    227,
+    228,
+    229,
+    237,
+    238,
+    239,
+    240,
+    249,
+    264,
+    265,
+    266
+  ],
+  "excluded_cases": [
+    9,
+    20
+  ],
+  "mapped_ids": 19,
+  "source_changes": 666,
+  "sample_seed_count": 24,
+  "original_sha256": "2ae4f24fcbd075b06ef79dd956b1c8c96ca5965fd194530325451a0b9f6f591f",
+  "original_sample_sha256": "3018d28d91a30f9595fd3d0fec9c9a2309daa0f2b1c3636b5f334b679a93891b",
+  "seed_sha256": "a73865aadcbe7e2b6f3258cc9903b33ba5d6c3bf3ffd7d8269bff2a70b1b357c",
+  "output_sha256": "3dd5f1f281b97baf1e94558eb5f84502bf6f46a893f2a7c6238372eefe076c69",
+  "sample_sha256": "baefcf8b57f0d1862dd5482e612453757c234d22a015ed4c55b9fe09a4e174fd"
+}
