@@ -1,0 +1,45 @@
+[
+  {
+    "id": "Q01", "kind": "qa",
+    "query": "劳动合同法第四十七条对经济补偿有什么规定？",
+    "expected": "statute_labor_047"
+  },
+  {
+    "id": "Q02", "kind": "qa",
+    "query": "民法典第七百一十二条对租赁物的维修义务如何规定？",
+    "expected": "statute_civil_712"
+  },
+  {
+    "id": "H01", "kind": "clarify",
+    "query": "公司辞退了我，能赔多少？",
+    "missing_slots": ["work_months", "avg_monthly_salary"],
+    "resume": {"work_months": 42, "avg_monthly_salary": 8000, "local_avg_salary": 6000},
+    "tool": "calc_labor_compensation", "amounts": {"total_amount": 32000}
+  },
+  {
+    "id": "H02", "kind": "clarify",
+    "query": "我借款本金10000元，没有预扣，年利率12%，请帮忙算利息。",
+    "missing_slots": ["lpr_1y", "borrow_days"]
+  },
+  {
+    "id": "D01", "kind": "obsolete",
+    "query": "合同法第二百条规定借款的利息不得预先在本金中扣除，现行规定是什么？",
+    "obsolete_id": "statute_old_contract_200", "expected": "statute_civil_670"
+  },
+  {
+    "id": "D02", "kind": "obsolete",
+    "query": "合同法第二百二十条规定出租人应当履行租赁物的维修义务，现行规定是什么？",
+    "obsolete_id": "statute_old_contract_220", "expected": "statute_civil_712"
+  },
+  {
+    "id": "C01", "kind": "calculate",
+    "query": "我月薪45000元，当地社平工资11000元，工作了14年3个月被公司违法辞退，按2N计算赔偿金。",
+    "tool": "calc_labor_compensation", "amounts": {"total_amount": 792000}
+  },
+  {
+    "id": "C02", "kind": "calculate",
+    "query": "我借款本金10000元，预扣1000元，约定年利率24%，LPR为3.1%，借款365天，利息多少？",
+    "tool": "calc_loan_overdue_interest",
+    "amounts": {"actual_principal": 9000, "protected_interest": 1116, "excess_interest": 1044, "total_amount": 10116}
+  }
+]

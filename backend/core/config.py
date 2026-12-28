@@ -1,6 +1,7 @@
 """从进程环境读取配置，也可向 Settings 显式传入 _env_file。"""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -14,6 +15,7 @@ class Settings(BaseSettings):
     )
 
     mock_external_services: bool = True
+    mock_corpus_path: Path | None = None
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

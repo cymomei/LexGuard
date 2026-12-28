@@ -1,111 +1,32 @@
+@import "tailwindcss";
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font-family: "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#192f30;
+  background:#f1f5f4;
+  font-size:14px;
+  --green:#096957;
+  --line:#e3ebe8;
+  --muted:#667c7a;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+*{box-sizing:border-box}
+button,summary{cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+button:disabled{cursor:default;opacity:.58}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #52ac99;outline-offset:2px}
+button,summary,h2,h3,.row,.speaker,.brand,.actions,.health,.panel-title,footer,.status,.sources{display:flex;align-items:center;gap:8px}
+button{justify-content:center}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+svg{flex-shrink:0}
+input:not([type=file]),select{display:block;border:1px solid #cfded9;border-radius:8px;background:white;padding:9px 12px;min-width:0;width:100%;outline-color:var(--green);color:#203938}
+h1{font-family:"Noto Serif CJK SC","Songti SC","SimSun",serif;font-size:clamp(25px,2.2vw,33px);font-weight:700;letter-spacing:.02em;line-height:1.5}
+h2{font-size:17px;font-weight:650}
+h3{font-size:15px;font-weight:620}
+h2 svg,h3 svg{color:var(--green)}
+small{font-size:12px;color:var(--muted);font-weight:400}
+.primary{font-weight:550;color:white;background:var(--green);border-radius:9px;padding:10px 16px;white-space:nowrap;line-height:1.35}
+.primary:hover:not(:disabled){background:#045444}
+.muted{color:var(--muted);line-height:1.8}
+.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#d3e2dd transparent;overflow-wrap:anywhere}
+.copy,.text-action,.citation a{color:var(--green);font-size:13px;font-weight:550;gap:5px}
+.copy:hover,.text-action:hover,.citation a:hover{text-decoration:underline}

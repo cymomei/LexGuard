@@ -5,6 +5,7 @@ import json
 import re
 from collections import defaultdict
 from functools import lru_cache
+from pathlib import Path
 from time import monotonic
 
 from langchain_core.exceptions import OutputParserException
@@ -14,7 +15,7 @@ from rank_bm25 import BM25Okapi
 from backend.core.bailian import BailianClient, RerankResult
 from backend.core.clients import StorageClients
 from backend.core.config import get_settings
-from backend.ingestion.loader import load_jsonl
+from backend.ingestion.loader import SEED_PATH, load_jsonl
 from backend.prompts.templates import HYDE_PROMPT
 from backend.schemas.protocol import LegalCitation
 
@@ -74,11 +75,13 @@ class SparseIndex:
 
 
 @lru_cache(maxsize=8)
-def _offline_index(types: tuple[str, ...], effective: bool) -> SparseIndex:
+def _offline_index(
+    types: tuple[str, ...], effective: bool, path: Path = SEED_PATH
+) -> SparseIndex:
     return SparseIndex(
         [
             LegalCitation.model_validate(chunk.record())
-            for chunk in load_jsonl()
+            for chunk in load_jsonl(path)
             if chunk.doc_type in types
             and (not effective or chunk.validity_status == "现行有效")
         ]
@@ -180,7 +183,10 @@ class RetrievalService:
         config = self.storage.settings
         async with BailianClient(config) as models:
             if config.mock_external_services:
-                index = await asyncio.to_thread(_offline_index, types, only_effective)
+                path = (config.mock_corpus_path or SEED_PATH).resolve()
+                index = await asyncio.to_thread(
+                    _offline_index, types, only_effective, path
+                )
                 rankings, keywords = [], query
             else:
                 async with asyncio.TaskGroup() as group:
