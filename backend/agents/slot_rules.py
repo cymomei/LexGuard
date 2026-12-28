@@ -26,17 +26,22 @@ SLOT_RULES: dict[str, dict[str, str]] = {
         "agreed_annual_rate": "约定的利率是多少？请注明年利率或月利率，以及是否约定了利息。",
         "loan_date": "实际放款日期是哪一天？",
         "due_date": "双方约定哪一天还款？如果没有约定期限，请直接说明。",
+        "lpr_1y": "合同成立时一年期 LPR 是多少？例如 3.1%。",
+        "borrow_days": "这次希望核算的计息期间共多少天？",
     },
 }
 
 
 def clarification_questions(
-    profile: CaseProfile, asked_slots: Collection[str] = ()
+    profile: CaseProfile,
+    asked_slots: Collection[str] = (),
+    *,
+    relevant: Collection[str] | None = None,
 ) -> dict[str, str]:
     """按已确认事实生成缺失项与话术，跳过已追问项和一般法理查询。"""
     questions = {}
     for slot, question in SLOT_RULES.get(profile.dispute_category, {}).items():
-        if slot in asked_slots:
+        if slot in asked_slots or (relevant is not None and slot not in relevant):
             continue
         value = (
             profile.user_role if slot == "user_role" else profile.key_numbers.get(slot)

@@ -23,14 +23,14 @@ def _money(amount: Decimal) -> Decimal:
 def calc_labor_compensation(
     work_months: Annotated[int, Field(gt=0, strict=True)],
     avg_monthly_salary: Amount,
-    local_avg_salary: Amount,
+    local_avg_salary: Amount | None = None,
     termination_type: TerminationType = "economic_N",
     last_month_salary: Amount | None = None,
 ) -> dict:
     """按工作月数、离职前平均月工资、当地上年职工月均工资核算 N、N+1 或 2N。
     N+1 适用于劳动合同法第四十条选择额外支付一个月工资的情形，请提供上月工资。
     """
-    if not local_avg_salary or not avg_monthly_salary:
+    if local_avg_salary == 0 or not avg_monthly_salary:
         raise ValueError("月平均工资和当地社平工资须为正数")
     mode = {
         "economic_N": "N",
@@ -41,9 +41,11 @@ def calc_labor_compensation(
     months = Decimal(years)
     if remainder:
         months += Decimal("0.5") if remainder < 6 else Decimal(1)
-    ceiling = 3 * local_avg_salary
-    capped = avg_monthly_salary > ceiling
-    base = min(ceiling, avg_monthly_salary)
+    ceiling = 3 * local_avg_salary if local_avg_salary is not None else None
+    capped = ceiling is not None and avg_monthly_salary > ceiling
+    base = (
+        min(ceiling, avg_monthly_salary) if ceiling is not None else avg_monthly_salary
+    )
     paid_months = min(months, Decimal(12)) if capped else months
     rules = [
         "《劳动合同法》第四十七条：每满一年计一个月，余期满六个月计一月，未满计半月。"
@@ -52,9 +54,14 @@ def calc_labor_compensation(
         rules.append(
             "月工资超过当地社平工资三倍，基数取三倍社平工资，计发年限最高十二年。"
         )
+    cap_step = (
+        f"三倍社平工资 = {local_avg_salary} × 3 = {ceiling} 元，适用基数 {base} 元"
+        if ceiling is not None
+        else "缺少当地上年度社平工资，以下按未触发封顶估算，需核实基数和年限。"
+    )
     steps = [
         f"{work_months} 个月 = {years} 年余 {remainder} 个月，折算 {months} 个月，计发 {paid_months} 个月",
-        f"三倍社平工资 = {local_avg_salary} × 3 = {ceiling} 元，适用基数 {base} 元",
+        cap_step,
         f"N = {base} × {paid_months} = {base * paid_months} 元",
     ]
     notice = Decimal(0)
@@ -81,6 +88,7 @@ def calc_labor_compensation(
         "salary_base": float(base),
         "compensation_months": float(paid_months),
         "salary_capped": capped,
+        "estimate": ceiling is None or (mode == "N+1" and last_month_salary is None),
         "years_capped": paid_months < months,
         "notice_pay": float(notice),
         "total_amount": float(total),

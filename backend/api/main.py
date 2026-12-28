@@ -8,6 +8,8 @@ import uvicorn
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.agents.checkpointer import open_checkpointer
+from backend.api.routes.agents import AgentGateway, router
 from backend.core.clients import StorageClients
 from backend.core.config import Settings, get_settings
 from backend.retrieval.service import RetrievalService
@@ -34,11 +36,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 stack.push_async_callback(
                     asyncio.to_thread, app.state.langfuse.shutdown
                 )
+            saver = await stack.enter_async_context(open_checkpointer(config))
+            app.state.agents = AgentGateway(
+                app.state.storage, app.state.retrieval, saver
+            )
             yield
 
     app = FastAPI(title="律盾智审 LexGuard", lifespan=lifespan)
     app.state.storage = StorageClients(config)
     app.state.retrieval = RetrievalService(app.state.storage)
+    app.include_router(router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,

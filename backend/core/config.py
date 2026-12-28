@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     langfuse_base_url: str = "http://192.168.91.222:3000"
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")
-    langfuse_tracing_enabled: bool = False
+    langfuse_tracing_enabled: bool = True
 
     @field_validator("minio_endpoint")
     @classmethod
