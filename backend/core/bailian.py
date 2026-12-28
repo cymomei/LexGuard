@@ -1,6 +1,7 @@
 """百炼兼容接口。用 async with BailianClient() 共享并释放连接池。"""
 
 import json
+import re
 from functools import cached_property
 from typing import Self
 
@@ -48,13 +49,49 @@ def _mock_response(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"data": data, "model": body["model"]})
     if request.url.path.endswith("/reranks"):
         terms = set(body["query"])
-        results = [
-            {"index": i, "relevance_score": len(terms.intersection(text)) / len(terms)}
-            for i, text in enumerate(body["documents"])
-        ]
+        reference = re.search(
+            r"第[零一二三四五六七八九十百千万\d]+条|指导案例\d+号", body["query"]
+        )
+        results = []
+        for i, text in enumerate(body["documents"]):
+            score = len(terms.intersection(text)) / len(terms)
+            if reference:
+                # 精确条号应优先于正文或上下文中交叉引用同一条号的候选。
+                header = text.partition("\n")[0]
+                score = 0.6 * score + 0.4 * (reference.group() in header)
+            results.append({"index": i, "relevance_score": score})
         results.sort(key=lambda item: item["relevance_score"], reverse=True)
         return httpx.Response(200, json={"results": results[: body["top_n"]]})
     return httpx.Response(404)
+
+
+class _DashScopeHTTP(httpx.AsyncClient):
+    """旧版共用地址在模型路由返回 404 时，同源切换到百炼的对话与向量接口。"""
+
+    _use_model_path = False
+
+    async def send(self, request: httpx.Request, **kwargs) -> httpx.Response:
+        url = request.url
+        if (
+            url.scheme != "https"
+            or url.host != "dashscope.aliyuncs.com"
+            or url.path
+            not in {
+                "/compatible-api/v1/embeddings",
+                "/compatible-api/v1/chat/completions",
+            }
+        ):
+            return await super().send(request, **kwargs)
+        if not self._use_model_path:
+            response = await super().send(request, **kwargs)
+            if response.status_code != 404:
+                return response
+            await response.aclose()
+            self._use_model_path = True
+        request.url = url.copy_with(
+            path=url.path.replace("compatible-api", "compatible-mode")
+        )
+        return await super().send(request, **kwargs)
 
 
 class BailianClient:
@@ -67,8 +104,11 @@ class BailianClient:
         if not self._key.strip():
             raise ValueError("调用百炼需要配置 DASHSCOPE_API_KEY")
         self._base_url = self.settings.dashscope_base_url.rstrip("/")
+        self._rerank_base = self._base_url.replace(
+            "/compatible-mode/v1", "/compatible-api/v1"
+        )
         transport = httpx.MockTransport(_mock_response) if mock else None
-        self._http = httpx.AsyncClient(
+        self._http = _DashScopeHTTP(
             transport=transport, timeout=self.settings.dashscope_timeout_seconds
         )
         # LangChain 同时创建同步和异步入口，离线模式下两者都必须隔离网络。
@@ -109,6 +149,7 @@ class BailianClient:
         return OpenAIEmbeddings(
             model=self.settings.embedding_model,
             dimensions=EMBEDDING_DIMENSIONS,
+            model_kwargs={"encoding_format": "float"},
             chunk_size=10,
             check_embedding_ctx_length=False,
             **self._model_options(),
@@ -130,7 +171,7 @@ class BailianClient:
             raise ValueError("查询和候选文档不能为空")
         limit = min(top_n, len(documents))
         response = await self._http.post(
-            f"{self._base_url}/reranks",
+            f"{self._rerank_base}/reranks",
             headers={"Authorization": f"Bearer {self._key}"},
             json={
                 "model": self.settings.rerank_model,

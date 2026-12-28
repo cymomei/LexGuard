@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +17,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://192.168.4.6:5173",
         "http://192.168.91.222:5173",
     ]
     health_timeout_seconds: float = Field(default=3, gt=0, allow_inf_nan=False)
@@ -45,6 +47,32 @@ class Settings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")
     langfuse_tracing_enabled: bool = False
+
+    @field_validator("minio_endpoint")
+    @classmethod
+    def normalize_endpoint(cls, value: str) -> str:
+        value = value.strip()
+        url = urlsplit(value if "://" in value else f"http://{value}")
+        if (
+            url.scheme not in {"http", "https"}
+            or not url.hostname
+            or url.username is not None
+            or url.path not in ("", "/")
+            or url.query
+            or url.fragment
+            or url.port == 0
+        ):
+            raise ValueError("MINIO_ENDPOINT 应为主机和端口")
+        return url.netloc
+
+    @property
+    def langfuse_enabled(self) -> bool:
+        return bool(
+            not self.mock_external_services
+            and self.langfuse_tracing_enabled
+            and self.langfuse_public_key.strip()
+            and self.langfuse_secret_key.get_secret_value().strip()
+        )
 
 
 @lru_cache

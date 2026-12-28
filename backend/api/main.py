@@ -1,7 +1,8 @@
 """律盾智审 FastAPI 入口。"""
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, Response, status
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.core.clients import StorageClients
 from backend.core.config import Settings, get_settings
+from backend.retrieval.service import RetrievalService
 from backend.schemas.protocol import HealthResponse
 
 
@@ -17,13 +19,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        try:
+        async with AsyncExitStack() as stack:
+            stack.push_async_callback(app.state.storage.close)
+            app.state.langfuse = None
+            if config.langfuse_enabled:
+                from langfuse import Langfuse
+
+                app.state.langfuse = Langfuse(
+                    public_key=config.langfuse_public_key,
+                    secret_key=config.langfuse_secret_key.get_secret_value(),
+                    base_url=config.langfuse_base_url,
+                    tracing_enabled=True,
+                )
+                stack.push_async_callback(
+                    asyncio.to_thread, app.state.langfuse.shutdown
+                )
             yield
-        finally:
-            await app.state.storage.close()
 
     app = FastAPI(title="律盾智审 LexGuard", lifespan=lifespan)
     app.state.storage = StorageClients(config)
+    app.state.retrieval = RetrievalService(app.state.storage)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -31,9 +46,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
     )
 
-    @app.get("/api/health", responses={503: {"model": HealthResponse}})
+    @app.get(
+        "/api/health",
+        responses={503: {"model": HealthResponse}},
+        response_model_exclude_none=True,
+    )
     async def health(response: Response) -> HealthResponse:
-        services = await app.state.storage.health()
+        details = {}
+        services = await app.state.storage.health(error_details=details)
         degraded = "error" in services.values()
         if degraded:
             response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
@@ -41,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             status="degraded" if degraded else "ok",
             mock_external_services=config.mock_external_services,
             services=services,
+            error_details=details or None,
         )
 
     return app

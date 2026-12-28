@@ -11,6 +11,8 @@ from pydantic import (
     field_validator,
 )
 
+ValidityStatus = Literal["现行有效", "已修改", "已废止"]
+
 
 class LegalCitation(BaseModel):
     """检索与精排后的法条或指导案例。"""
@@ -21,7 +23,7 @@ class LegalCitation(BaseModel):
     article_no: str
     content: str
     parent_context: str = ""
-    validity_status: Literal["现行有效", "已修改", "已废止"] = "现行有效"
+    validity_status: ValidityStatus = "现行有效"
     effective_date: str = ""
     rerank_score: float = 0.0
 
@@ -147,3 +149,4 @@ class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"]
     mock_external_services: bool
     services: dict[str, Literal["ok", "mock", "error"]]
+    error_details: dict[str, str] | None = None
