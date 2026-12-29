@@ -9,9 +9,11 @@ from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.agents.checkpointer import open_checkpointer
+from backend.api.routes.admin_kb import router as admin_router
 from backend.api.routes.agents import AgentGateway, router
 from backend.core.clients import StorageClients
 from backend.core.config import Settings, get_settings
+from backend.ingestion.store import KnowledgeStore
 from backend.retrieval.service import RetrievalService
 from backend.schemas.protocol import HealthResponse
 
@@ -40,17 +42,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.agents = AgentGateway(
                 app.state.storage, app.state.retrieval, saver
             )
-            yield
+            app.state.kb_saver = saver
+            app.state.ingestions = set()
+            try:
+                yield
+            finally:
+                await asyncio.gather(*app.state.ingestions, return_exceptions=True)
 
     app = FastAPI(title="律盾智审 LexGuard", lifespan=lifespan)
     app.state.storage = StorageClients(config)
     app.state.retrieval = RetrievalService(app.state.storage)
+    app.state.kb = KnowledgeStore(app.state.retrieval)
+    app.include_router(admin_router)
     app.include_router(router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET", "POST"],
-        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Last-Event-ID",
+            "X-Admin-Token",
+        ],
     )
 
     @app.get(

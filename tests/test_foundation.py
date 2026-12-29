@@ -44,6 +44,7 @@ def test_example_matches_service_defaults():
     defaults = Settings()
     assert Settings(_env_file=example) == defaults
     assert defaults.mock_external_services is True
+    assert defaults.rerank_model == "qwen3.7-text-rerank"
     assert defaults.mongodb_uri.get_secret_value() == "mongodb://192.168.91.222:27017"
     assert defaults.milvus_uri == "http://192.168.91.222:19530"
     assert defaults.minio_endpoint == "192.168.91.222:9000"
@@ -203,13 +204,35 @@ async def test_bailian_wire_requests(monkeypatch):
     )
     assert requests[-1][0] == f"{base}/reranks"
     assert requests[-1][2] == {
-        "model": "qwen3-rerank",
+        "model": "qwen3.7-text-rerank",
         "query": "押金",
         "documents": ["利息", "退押金"],
         "top_n": 2,
         "instruct": "Rank by relevance.",
     }
     assert [item.index for item in results] == [1, 0]
+
+
+@pytest.mark.asyncio
+async def test_rerank_explicit_legacy_override(monkeypatch):
+    monkeypatch.setenv("RERANK_MODEL", "qwen3-rerank")
+
+    async def intercept(self, request):
+        assert json.loads(request.content)["model"] == "qwen3-rerank"
+        return httpx.Response(
+            200, json={"results": [{"index": 0, "relevance_score": 0.8}]}
+        )
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", intercept)
+    async with BailianClient(
+        Settings(mock_external_services=False, dashscope_api_key="unit-test")
+    ) as client:
+        results = await client.rerank("押金", ["退还押金"])
+        assert results[0].relevance_score == 0.8
+
+    monkeypatch.setenv("RERANK_MODEL", "gte-rerank")
+    with pytest.raises(ValidationError):
+        Settings()
 
 
 @pytest.mark.asyncio

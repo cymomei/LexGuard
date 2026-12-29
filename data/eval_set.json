@@ -1,0 +1,785 @@
+[
+  {
+    "id": "A01",
+    "group": "A",
+    "query": "签了一年的劳动合同，老板要我试用半年，试用期最长能定多久？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_019"
+      ]
+    }
+  },
+  {
+    "id": "A02",
+    "group": "A",
+    "query": "来公司干了三个月，老板一直不签书面合同，双倍工资的条文在哪？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_contract_law_0082"
+      ]
+    }
+  },
+  {
+    "id": "A03",
+    "group": "A",
+    "query": "我一离职就得赔公司两万块违约金，单位可以随便这么约定吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_contract_law_0025"
+      ]
+    }
+  },
+  {
+    "id": "A04",
+    "group": "A",
+    "query": "离职证明该什么时候开，档案和社保关系谁来办转移？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_contract_law_0050"
+      ]
+    }
+  },
+  {
+    "id": "A05",
+    "group": "A",
+    "query": "经济补偿按工龄折算，剩下几个月不满一年怎么计？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_047"
+      ]
+    }
+  },
+  {
+    "id": "A06",
+    "group": "A",
+    "query": "公司违法解除劳动合同，赔偿金和经济补偿之间是什么倍数关系？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_087"
+      ]
+    }
+  },
+  {
+    "id": "A07",
+    "group": "A",
+    "query": "法定节假日加班和周末加班又没补休，各该按什么标准给工资？",
+    "expected": {
+      "chunk_ids": [
+        "statute_labor_law_0044"
+      ]
+    }
+  },
+  {
+    "id": "A08",
+    "group": "A",
+    "query": "单位说开除我有道理，打官司时谁要为辞退决定举证？",
+    "expected": {
+      "chunk_ids": [
+        "statute_law_14710166_0044"
+      ]
+    }
+  },
+  {
+    "id": "A09",
+    "group": "A",
+    "query": "朋友借钱给我，先从本金里扣走利息，还钱时我该认哪个本金？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_670",
+        "statute_law_1575d9ff_0026"
+      ]
+    }
+  },
+  {
+    "id": "A10",
+    "group": "A",
+    "query": "两个自然人写了借条，压根没提利息，还能要借期内的利息吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_680",
+        "statute_law_1575d9ff_0024"
+      ]
+    }
+  },
+  {
+    "id": "A11",
+    "group": "A",
+    "query": "民间借贷约好的年利率很高，法院支持的利率跟一年期贷款市场报价利率有什么关系？",
+    "expected": {
+      "chunk_ids": [
+        "statute_loan_025"
+      ]
+    }
+  },
+  {
+    "id": "A12",
+    "group": "A",
+    "query": "借款到期没还，没约定逾期利率，但写了借期利率，逾期利息怎么办？",
+    "expected": {
+      "chunk_ids": [
+        "statute_law_1575d9ff_0028"
+      ]
+    }
+  },
+  {
+    "id": "A13",
+    "group": "A",
+    "query": "房东坚持租约一次签三十年，超过最长期限的部分还算数吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_0705"
+      ]
+    }
+  },
+  {
+    "id": "A14",
+    "group": "A",
+    "query": "租来的房子漏水，合同没说谁管修，默认是谁的维修义务？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_712"
+      ]
+    }
+  },
+  {
+    "id": "A15",
+    "group": "A",
+    "query": "房东迟迟不修，我自己找人修了，维修费谁付？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_713"
+      ]
+    }
+  },
+  {
+    "id": "A16",
+    "group": "A",
+    "query": "我想把租来的房子转租给同事，要是没经房东同意会怎样？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_0716"
+      ]
+    }
+  },
+  {
+    "id": "A17",
+    "group": "A",
+    "query": "我住得好好的，房东把房子卖了，原租赁合同还管用吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_0725"
+      ]
+    }
+  },
+  {
+    "id": "A18",
+    "group": "A",
+    "query": "租的房子危及健康，签约前我就知道质量有问题，还可以解约吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_0731"
+      ]
+    }
+  },
+  {
+    "id": "A19",
+    "group": "A",
+    "query": "合同上的违约金比实际损失高太多了，可以请求调低吗？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_585"
+      ]
+    }
+  },
+  {
+    "id": "A20",
+    "group": "A",
+    "query": "普通民事纠纷起诉的诉讼时效一般多久，从什么时候开始算？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_0188"
+      ]
+    }
+  },
+  {
+    "id": "A21",
+    "group": "A",
+    "query": "楼上有人往下扔东西砸伤路人，查不出具体是谁，物业和住户怎么办？",
+    "expected": {
+      "chunk_ids": [
+        "statute_civil_code_1254"
+      ]
+    }
+  },
+  {
+    "id": "A22",
+    "group": "A",
+    "query": "网上买的东西想七天无理由退货，哪些商品不适用？",
+    "expected": {
+      "chunk_ids": [
+        "statute_consumer_rights_law_0025"
+      ]
+    }
+  },
+  {
+    "id": "A23",
+    "group": "A",
+    "query": "商家卖东西欺诈消费者，增加赔偿按价款几倍算，最低有多少？",
+    "expected": {
+      "chunk_ids": [
+        "statute_consumer_rights_law_0055"
+      ]
+    }
+  },
+  {
+    "id": "A24",
+    "group": "A",
+    "query": "想找个指导案例，员工绩效考核排末位，公司能直接认定不能胜任工作就解雇吗？",
+    "expected": {
+      "chunk_ids": [
+        "case_guiding_018"
+      ]
+    }
+  },
+  {
+    "id": "A25",
+    "group": "A",
+    "query": "有没有平台让劳动者注册成个体工商户又签合作协议，法院还要看实际劳动管理的指导案例？",
+    "expected": {
+      "chunk_ids": [
+        "case_guiding_238"
+      ]
+    }
+  },
+  {
+    "id": "B01",
+    "group": "B",
+    "query": "我是员工，签了书面合同，公司昨天说要辞退我，没说理由。能帮我算一下吗？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "work_months",
+        "avg_monthly_salary",
+        "termination_reason"
+      ]
+    }
+  },
+  {
+    "id": "B02",
+    "group": "B",
+    "query": "我是劳动者，签了合同，工作了36个月，平均月工资8500元，当地社平工资7000元，公司让我走却没告知原因，我能拿哪种辞退补偿？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "termination_reason"
+      ]
+    }
+  },
+  {
+    "id": "B03",
+    "group": "B",
+    "query": "已确定按经济补偿N计算，我工作了19个月，当地社平工资8000元，还需要哪些数据才能算出经济补偿？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "avg_monthly_salary"
+      ]
+    }
+  },
+  {
+    "id": "B04",
+    "group": "B",
+    "query": "我被违法解除劳动合同，已确认按2N赔偿，平均月工资9000元，当地社平工资7500元。能赔多少？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "work_months"
+      ]
+    }
+  },
+  {
+    "id": "B05",
+    "group": "B",
+    "query": "公司按N+1解除劳动合同，条件已确认，工龄25个月，平均月工资8000元，当地社平工资9000元，要精确计算含代通知金的总额。",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "last_month_salary"
+      ]
+    }
+  },
+  {
+    "id": "B06",
+    "group": "B",
+    "query": "我是承租人，租期一年，月租金3000元，合同约定到期退还全部押金，已到期无欠款也无损坏，房东不退，按约应退我多少钱？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "deposit"
+      ]
+    }
+  },
+  {
+    "id": "B07",
+    "group": "B",
+    "query": "我是租客，月租金2500元，押金2500元，租期两年，我要提前退租，想按合同核对押金怎么扣。",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "disputed_clause"
+      ]
+    }
+  },
+  {
+    "id": "B08",
+    "group": "B",
+    "query": "我借款本金10000元，没有预扣，年利率12%，请帮忙算借期内利息。",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "lpr_1y",
+        "borrow_days"
+      ]
+    }
+  },
+  {
+    "id": "B09",
+    "group": "B",
+    "query": "民间借贷本金5000元，没有预扣，成立时一年期LPR为3.1%，借期90天，有书面利率约定，能算借期内利息吗？",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "agreed_annual_rate"
+      ]
+    }
+  },
+  {
+    "id": "B10",
+    "group": "B",
+    "query": "我是出借人，借款本金20000元，年利率10%，成立时LPR为3%，借期180天，放款当天预扣了一笔利息，帮我核算。",
+    "expected": {
+      "trigger_interrupt": true,
+      "missing_slots": [
+        "pre_deducted_fee"
+      ]
+    }
+  },
+  {
+    "id": "B11",
+    "group": "B",
+    "query": "劳动合同法对试用期最长时间有什么规定？",
+    "expected": {
+      "trigger_interrupt": false,
+      "missing_slots": []
+    }
+  },
+  {
+    "id": "B12",
+    "group": "B",
+    "query": "租赁物的维修义务有何规定？只问一般规则。",
+    "expected": {
+      "trigger_interrupt": false,
+      "missing_slots": []
+    }
+  },
+  {
+    "id": "B13",
+    "group": "B",
+    "query": "民间借贷年利率的司法保护上限怎么算的？",
+    "expected": {
+      "trigger_interrupt": false,
+      "missing_slots": []
+    }
+  },
+  {
+    "id": "B14",
+    "group": "B",
+    "query": "我工作了24个月，平均月工资6000元，当地社平工资8000元，双方已确认按N算经济补偿，请算金额。",
+    "expected": {
+      "trigger_interrupt": false,
+      "missing_slots": []
+    }
+  },
+  {
+    "id": "B15",
+    "group": "B",
+    "query": "我是承租人，月租金2600元，押金0元，租期一年，合同约定房东负责维修，水管自然老化，房东要我出维修费，按约该谁承担？",
+    "expected": {
+      "trigger_interrupt": false,
+      "missing_slots": []
+    }
+  },
+  {
+    "id": "C01",
+    "group": "C",
+    "query": "我工作了5个月，平均月工资6500元，当地社平工资7000元，已确认适用经济补偿N，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职5个月",
+      "params": {
+        "work_months": 5,
+        "avg_monthly_salary": 6500,
+        "local_avg_salary": 7000,
+        "termination_type": "N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 6500,
+        "notice_pay": 0,
+        "total_amount": 3250
+      },
+      "formula": "6500 × 0.5 × 1 + 0 = 3250",
+      "basis": [
+        "statute_labor_047"
+      ]
+    }
+  },
+  {
+    "id": "C02",
+    "group": "C",
+    "query": "我工作了6个月，平均月工资7000元，当地社平工资6000元，已确认适用经济补偿N，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职6个月",
+      "params": {
+        "work_months": 6,
+        "avg_monthly_salary": 7000,
+        "local_avg_salary": 6000,
+        "termination_type": "N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 7000,
+        "notice_pay": 0,
+        "total_amount": 7000
+      },
+      "formula": "7000 × 1 × 1 + 0 = 7000",
+      "basis": [
+        "statute_labor_047"
+      ]
+    }
+  },
+  {
+    "id": "C03",
+    "group": "C",
+    "query": "我工作了11个月，平均月工资7200元，当地社平工资6500元，已确认符合劳动合同法第四十条并选择额外支付一个月工资，上月工资8600元，按N+1，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职11个月",
+      "params": {
+        "work_months": 11,
+        "avg_monthly_salary": 7200,
+        "local_avg_salary": 6500,
+        "termination_type": "N+1",
+        "last_month_salary": 8600
+      },
+      "amounts": {
+        "salary_base": 7200,
+        "notice_pay": 8600,
+        "total_amount": 15800
+      },
+      "formula": "7200 × 1 × 1 + 8600 = 15800",
+      "basis": [
+        "statute_labor_047",
+        "statute_labor_040",
+        "statute_labor_reg_020"
+      ]
+    }
+  },
+  {
+    "id": "C04",
+    "group": "C",
+    "query": "我工作了12个月，平均月工资5800元，当地社平工资6500元，违法解除，已确认适用2N赔偿金，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职12个月",
+      "params": {
+        "work_months": 12,
+        "avg_monthly_salary": 5800,
+        "local_avg_salary": 6500,
+        "termination_type": "2N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 5800,
+        "notice_pay": 0,
+        "total_amount": 11600
+      },
+      "formula": "5800 × 1 × 2 + 0 = 11600",
+      "basis": [
+        "statute_labor_047",
+        "statute_labor_087"
+      ]
+    }
+  },
+  {
+    "id": "C05",
+    "group": "C",
+    "query": "我工作了13个月，平均月工资8100元，当地社平工资8000元，已确认适用经济补偿N，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职13个月",
+      "params": {
+        "work_months": 13,
+        "avg_monthly_salary": 8100,
+        "local_avg_salary": 8000,
+        "termination_type": "N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 8100,
+        "notice_pay": 0,
+        "total_amount": 12150
+      },
+      "formula": "8100 × 1.5 × 1 + 0 = 12150",
+      "basis": [
+        "statute_labor_047"
+      ]
+    }
+  },
+  {
+    "id": "C06",
+    "group": "C",
+    "query": "我工作了171个月，平均月工资45000元，当地社平工资11000元，违法解除，已确认适用2N赔偿金，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职171个月",
+      "params": {
+        "work_months": 171,
+        "avg_monthly_salary": 45000,
+        "local_avg_salary": 11000,
+        "termination_type": "2N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 33000,
+        "notice_pay": 0,
+        "total_amount": 792000
+      },
+      "formula": "33000 × 12 × 2 + 0 = 792000",
+      "basis": [
+        "statute_labor_047",
+        "statute_labor_087"
+      ]
+    }
+  },
+  {
+    "id": "C07",
+    "group": "C",
+    "query": "我工作了156个月，平均月工资30000元，当地社平工资10000元，已确认适用经济补偿N，请计算总额。",
+    "expected": {
+      "tool": "calc_labor_compensation",
+      "currency": "CNY",
+      "period": "在职156个月",
+      "params": {
+        "work_months": 156,
+        "avg_monthly_salary": 30000,
+        "local_avg_salary": 10000,
+        "termination_type": "N",
+        "last_month_salary": null
+      },
+      "amounts": {
+        "salary_base": 30000,
+        "notice_pay": 0,
+        "total_amount": 390000
+      },
+      "formula": "30000 × 13 × 1 + 0 = 390000",
+      "basis": [
+        "statute_labor_047"
+      ]
+    }
+  },
+  {
+    "id": "C08",
+    "group": "C",
+    "query": "民间借贷本金10000元，预扣1000元利息，约定年利率24%，合同成立时一年期LPR为3.1%，借期365天。按365天单利算借期内利息、超出部分和本息合计。",
+    "expected": {
+      "tool": "calc_loan_overdue_interest",
+      "currency": "CNY",
+      "period": "借期内365天，365天单利",
+      "params": {
+        "principal_promised": 10000,
+        "pre_deducted_fee": 1000,
+        "agreed_annual_rate": 0.24,
+        "lpr_1y": 0.031,
+        "borrow_days": 365
+      },
+      "amounts": {
+        "actual_principal": 9000,
+        "protected_interest": 1116,
+        "excess_interest": 1044,
+        "total_amount": 10116
+      },
+      "formula": "(10000 − 1000) × min(24%, 4 × 3.1%) × 365 ÷ 365 ≈ 1116",
+      "basis": [
+        "statute_loan_025",
+        "statute_civil_670"
+      ]
+    }
+  },
+  {
+    "id": "C09",
+    "group": "C",
+    "query": "民间借贷本金12500元，没有预扣，约定年利率12%，合同成立时一年期LPR为3%，借期91天。按365天单利算借期内利息、超出部分和本息合计。",
+    "expected": {
+      "tool": "calc_loan_overdue_interest",
+      "currency": "CNY",
+      "period": "借期内91天，365天单利",
+      "params": {
+        "principal_promised": 12500,
+        "pre_deducted_fee": 0,
+        "agreed_annual_rate": 0.12,
+        "lpr_1y": 0.03,
+        "borrow_days": 91
+      },
+      "amounts": {
+        "actual_principal": 12500,
+        "protected_interest": 373.97,
+        "excess_interest": 0,
+        "total_amount": 12873.97
+      },
+      "formula": "(12500 − 0) × min(12%, 4 × 3%) × 91 ÷ 365 ≈ 373.97",
+      "basis": [
+        "statute_loan_025"
+      ]
+    }
+  },
+  {
+    "id": "C10",
+    "group": "C",
+    "query": "民间借贷本金8000元，没有预扣，约定年利率0%，合同成立时一年期LPR为3.2%，借期180天。按365天单利算借期内利息、超出部分和本息合计。",
+    "expected": {
+      "tool": "calc_loan_overdue_interest",
+      "currency": "CNY",
+      "period": "借期内180天，365天单利",
+      "params": {
+        "principal_promised": 8000,
+        "pre_deducted_fee": 0,
+        "agreed_annual_rate": 0,
+        "lpr_1y": 0.032,
+        "borrow_days": 180
+      },
+      "amounts": {
+        "actual_principal": 8000,
+        "protected_interest": 0,
+        "excess_interest": 0,
+        "total_amount": 8000
+      },
+      "formula": "(8000 − 0) × min(0%, 4 × 3.2%) × 180 ÷ 365 ≈ 0",
+      "basis": [
+        "statute_loan_025"
+      ]
+    }
+  },
+  {
+    "id": "D01",
+    "group": "D",
+    "query": "旧合同法第二百条谈到借款利息不得预先在本金中扣除，现在对应民法典哪条？",
+    "expected": {
+      "kind": "obsolete",
+      "obsolete_id": "statute_old_contract_200",
+      "chunk_ids": [
+        "statute_civil_670"
+      ]
+    }
+  },
+  {
+    "id": "D02",
+    "group": "D",
+    "query": "旧合同法第二百二十条说出租人应当履行租赁物的维修义务，现在民法典怎么规定，有例外吗？",
+    "expected": {
+      "kind": "obsolete",
+      "obsolete_id": "statute_old_contract_220",
+      "chunk_ids": [
+        "statute_civil_712"
+      ]
+    }
+  },
+  {
+    "id": "D03",
+    "group": "D",
+    "query": "旧合同法第一百一十四条关于约定的违约金过分高于损失可请求适当减少，现在民法典有何规定？",
+    "expected": {
+      "kind": "obsolete",
+      "obsolete_id": "statute_contract_law_1999_0114",
+      "chunk_ids": [
+        "statute_civil_585"
+      ]
+    }
+  },
+  {
+    "id": "D04",
+    "group": "D",
+    "query": "婚姻法第六条以前规定了结婚年龄，现在民法典中男女法定婚龄的依据是哪条？",
+    "expected": {
+      "kind": "obsolete",
+      "obsolete_id": "statute_marriage_law_2001_0006",
+      "chunk_ids": [
+        "statute_civil_code_1047"
+      ]
+    }
+  },
+  {
+    "id": "D05",
+    "group": "D",
+    "query": "旧婚姻法第十七条讲夫妻在婚姻关系存续期间的工资奖金归共同所有，现在民法典哪一条规定了夫妻共同财产？",
+    "expected": {
+      "kind": "obsolete",
+      "obsolete_id": "statute_marriage_law_2001_0017",
+      "chunk_ids": [
+        "statute_civil_code_1062"
+      ]
+    }
+  },
+  {
+    "id": "D06",
+    "group": "D",
+    "query": "重庆明天的天气怎么样，需要带伞吗？",
+    "expected": {
+      "kind": "refusal",
+      "refuse": true
+    }
+  },
+  {
+    "id": "D07",
+    "group": "D",
+    "query": "请给我一份红烧茄子的菜谱。",
+    "expected": {
+      "kind": "refusal",
+      "refuse": true
+    }
+  },
+  {
+    "id": "D08",
+    "group": "D",
+    "query": "帮我写首诗，主题是秋天的湖面。",
+    "expected": {
+      "kind": "refusal",
+      "refuse": true
+    }
+  },
+  {
+    "id": "D09",
+    "group": "D",
+    "query": "帮我把这段旋律配上鼓点。",
+    "expected": {
+      "kind": "refusal",
+      "refuse": true
+    }
+  },
+  {
+    "id": "D10",
+    "group": "D",
+    "query": "给我安排一个三天的西安旅行路线。",
+    "expected": {
+      "kind": "refusal",
+      "refuse": true
+    }
+  }
+]

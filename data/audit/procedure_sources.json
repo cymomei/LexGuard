@@ -1,0 +1,36 @@
+{
+  "civil_procedure": {
+    "version_date": "2023年9月1日",
+    "retrieved_on": "2026-12-29",
+    "sources": [
+      {
+        "url": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+        "sha256_html": "f23cdce7ec5ab19ade9c4d437eba75113d454840fab18122fc5046457f85a815"
+      },
+      {
+        "url": "https://www.jyg.gov.cn/fgj/zwxxgk/zc/zcfg/art/2023/art_d1d69a3a8b09493197dbe412a37115fb.html",
+        "sha256_html": "dbf58426400cafc61b1e26bfe37732bbb96d608990dbab906fd8e2000503a891"
+      }
+    ],
+    "lines": 718,
+    "comparison": "逐行去除排版空格后一致",
+    "sha256_lf": "0a38a9a3324a68cbea9b40a98dfd84aaaaa87d0a96e9336a9f9378efcd07a746"
+  },
+  "arbitration": {
+    "version_date": "2025年9月12日",
+    "retrieved_on": "2026-12-29",
+    "sources": [
+      {
+        "url": "https://www.moj.gov.cn/pub/sfbgw/gwxw/xwyw/202509/t20250913_525029.html",
+        "sha256_html": "2f2e565ee7f176f9e7f89e44a26a6d0895a9ac85bc7594ee2c4cab1d7e3bd2d6"
+      },
+      {
+        "url": "https://cicc.court.gov.cn/html/1/218/62/83/12617.html",
+        "sha256_html": "29407cc19a071a20cd93248255c30588874595e35684b9b6fb0f3344c524f0ac"
+      }
+    ],
+    "lines": 192,
+    "comparison": "逐行去除排版空格后一致",
+    "sha256_lf": "3b74a37a654bc38134d9ddd8f89774e715a98065bf8da7f77d2889a3afbe9e7b"
+  }
+}

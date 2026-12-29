@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, ChevronDown, FileSearch, History, MessageSquareText, Plus, RefreshCw, ShieldCheck, X } from 'lucide-react'
 import { health } from './api/client'
 import type { HealthResponse } from './types/protocol'
@@ -6,6 +6,7 @@ import { useWorkspace, type Work } from './workspace'
 import { Consult } from './Consult'
 import { Contract, CopyButton } from './Contract'
 import { TracePanel } from './Trace'
+import { AdminAccess, AdminKB, tokenKey } from './AdminKB'
 import './App.css'
 
 function Health(){
@@ -57,16 +58,30 @@ function Sessions({work:w}:{work:Work}){
 export default function App(){
   const w=useWorkspace()
   const [trace,show]=useState(false)
+  const [admin,setAdmin]=useState(false)
+  const [token,setToken]=useState('')
+  const logout=useCallback(()=>{
+    sessionStorage.removeItem(tokenKey)
+    setToken('')
+    setAdmin(false)
+    show(false)
+  },[])
   return <div className="app">
     <header><div className="shell">
       <div className="brand"><img src="/shield.svg" alt=""/>律盾智审<span>LexGuard</span></div>
       <Health/>
-      <div className="actions"><Sessions work={w}/>
+      <div className="actions">
+        <AdminAccess token={token} setToken={setToken} active={admin}
+          enter={()=>{setAdmin(true);show(false)}} logout={logout}/>
+        {admin?<button className="primary" onClick={()=>{setAdmin(false);show(false)}}>返回工作台</button>:<>
+        <Sessions work={w}/>
         <button className="primary" onClick={()=>{w.create();show(false)}}><Plus size={17}/>新建会话</button>
+        </>}
       </div>
     </div></header>
     <main className={'shell '+(trace?'trace-open':'')}>
-      <button className="mobile" onClick={()=>show(!trace)}><Activity size={16}/>{trace?'返回工作台':'查看白盒追踪'}</button>
+      <button className="mobile" onClick={()=>show(!trace)}><Activity size={16}/>{trace?(admin?'返回知识库':'返回工作台'):'查看白盒追踪'}</button>
+      {admin?<AdminKB token={token} logout={logout}/>:<>
       <div className="panel bench">
         <div className="panel-title">
           <nav aria-label="业务模式">
@@ -81,6 +96,7 @@ export default function App(){
         {w.mode==='consult'?<Consult key={w.id} work={w}/>:<Contract key={w.id} work={w}/>}
       </div>
       <TracePanel work={w}/>
+      </>}
     </main>
     <footer><ShieldCheck size={14}/>内容由 AI 生成，仅供法律信息检索与合规参考，不构成正式法律意见。</footer>
   </div>

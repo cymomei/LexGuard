@@ -44,6 +44,14 @@ def traced(node: Callable[..., Awaitable[dict]]):
                 "summary_markdown",
                 "tool_results",
                 "regenerated_count",
+                "format",
+                "total_chars",
+                "block_count",
+                "chunk_strategy",
+                "chunk_count",
+                "avg_chunk_chars",
+                "doc_id",
+                "upsert_count",
             ):
                 if key in update:
                     summary[key] = update[key]

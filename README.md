@@ -42,12 +42,20 @@ React + TypeScript 工作台通过 FastAPI 调用 LangGraph StateGraph。咨询�
 
 [流式客户端](frontend/src/api/client.ts) 使用 fetch、ReadableStream 和增量 UTF-8 解码。每个 SSE 的 data 为完整事件 JSON。节点事件 `node_start`、`node_end` 按执行次数配对，`answer_token` 追加文本，`citations` 更新引文，`clause_risk` 按条款 ID 合并。客户端以 `hitl_interrupt`、`done` 或 `error` 结束本轮流。连接提前中断时应读取状态再继续，避免重复提交。
 
+## 管理后台
+
+点击顶栏「管理后台」，使用部署环境的 `ADMIN_TOKEN` 验证。上线前请覆盖示例口令。认证信息仅保存在当前标签页的 `sessionStorage`，点击「退出管理」清除。所有 `/api/admin` 接口均校验 `X-Admin-Token`。
+
+支持文字版 PDF、DOCX、XLSX、PPTX、TXT、HTML、HTM 和 Markdown（.md），单文件最大 32 MiB。扫描件请先做 OCR。上传后可在右侧核对三个节点的耗时，在左侧展开切片。默认仅检索现行有效的材料。删除操作同时清理该文档的向量、切片、台账和原件。断开页面后入库任务仍可继续，请先刷新列表确认结果再重试。
+
 ## 语料与入库
 
-三份 JSONL 使用同一加载器。分别是默认 24 条种子、200 条混合样本与 3,309 条全量语料。三者有重合，选择其中一份即可。参见[来源、效力与主键说明](data/README.md)。
+默认 24 条种子、200 条混合样本与 3,711 条全量语料使用同一加载器。三者有重合，选择其中一份即可。全量已包含民事诉讼法、仲裁法的 402 条增量，无需再拼接。参见[来源、效力与主键说明](data/README.md)。
 
 - **MOCK** 使用指定 JSONL 构建内存 BM25 索引并模拟精排。未设置 `MOCK_CORPUS_PATH` 时沿用种子。也可指向 `data/corpus/sample_200.jsonl`。按路径、类型和效力条件缓存，替换同路径语料后重启后端。MOCK 使用内存断点、本地临时合同和规则回答，不需要云端密钥。
 - **LIVE** 调用百炼作向量化、HyDE 改写与精排，使用 Milvus、BM25 和 RRF 检索，MongoDBSaver 保存断点，MinIO 保存原件。MongoDB 连接失败时可能回退到内存，请检查启动日志。工具函数供 FastMCP 和 LangChain 共用。
+
+精排默认使用 `qwen3.7-text-rerank`。若启动环境已设置 `RERANK_MODEL`，请改为 `qwen3.7-text-rerank` 或移除该覆盖并重启后端。需要回退时可显式设置 `RERANK_MODEL=qwen3-rerank`。仅切换精排模型无需重建向量库。
 
 先在 MOCK 模式执行离线校验及模拟向量化。它不写入数据库，也不改变 API 当前使用的语料。
 

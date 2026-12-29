@@ -1,0 +1,38 @@
+[
+  {
+    "query": "向法院提起民事诉讼，起诉必须符合哪些条件？",
+    "expected": "statute_civil_procedure_0122",
+    "top5": [
+      "statute_civil_procedure_0122",
+      "statute_consumer_rights_law_0035",
+      "statute_civil_procedure_0015",
+      "statute_civil_procedure_0126",
+      "statute_civil_procedure_0115"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "商事仲裁协议应当具备哪些内容？",
+    "expected": "statute_arbitration_0027",
+    "top5": [
+      "statute_arbitration_0027",
+      "statute_arbitration_0015",
+      "statute_arbitration_0029",
+      "statute_arbitration_0028",
+      "statute_arbitration_0014"
+    ],
+    "rank": 1
+  },
+  {
+    "query": "劳动争议申请仲裁的时效期间是多久？",
+    "expected": "statute_labor_dispute_arbitration_law_0027",
+    "top5": [
+      "statute_labor_dispute_arbitration_law_0027",
+      "statute_labor_law_0082",
+      "statute_labor_dispute_arbitration_law_0043",
+      "statute_labor_dispute_arbitration_law_0029",
+      "statute_labor_dispute_arbitration_law_0032"
+    ],
+    "rank": 1
+  }
+]

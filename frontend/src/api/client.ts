@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-async function checked(response: Response) {
+export async function checked(response: Response) {
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new ApiError(response.status, typeof body?.detail === 'string'
@@ -44,7 +44,7 @@ export async function upload(thread: string, file: File, signal: AbortSignal): P
 const kinds = new Set(['node_start','node_end','hitl_interrupt','answer_token','citations','clause_risk','done','error'])
 
 // Keep incomplete UTF-8 sequences in the decoder and incomplete lines in the buffer.
-export async function* parseSSE(stream: ReadableStream<Uint8Array>): AsyncGenerator<SSETraceEvent> {
+export async function* parseSSE<T = SSETraceEvent>(stream: ReadableStream<Uint8Array>): AsyncGenerator<T> {
   const reader = stream.getReader()
   const decoder = new TextDecoder('utf-8', {fatal: true})
   let buffer = '', eventName = ''
@@ -60,7 +60,7 @@ export async function* parseSSE(stream: ReadableStream<Uint8Array>): AsyncGenera
         !frame.payload || typeof frame.payload !== 'object') {
       throw new Error('无法识别的服务端事件，请重新读取会话。')
     }
-    return frame
+    return frame as T
   }
   try {
     while (true) {

@@ -16,6 +16,6 @@
   - `qwen-flash` (`FAST_LLM`): Pass `extra_body={"enable_thinking": False}`.
   - `qwen-plus` (`REASONING_LLM`): Use for legal syllogism, tool calls, and citation reflection.
   - `text-embedding-v4`: Set `chunk_size=10` and `check_embedding_ctx_length=False` on `OpenAIEmbeddings`.
-  - `qwen3-rerank`: Call `https://dashscope.aliyuncs.com/compatible-api/v1/reranks` via `httpx.AsyncClient` with flat JSON (`model`, `query`, `documents`, `top_n`, `instruct`). Do NOT use deprecated `gte-rerank`.
+  - Default to `qwen3.7-text-rerank` (`RERANK_MODEL`). Allow `qwen3-rerank` only as an explicit override. Call `https://dashscope.aliyuncs.com/compatible-api/v1/reranks` via `httpx.AsyncClient` with flat JSON (`model`, `query`, `documents`, `top_n`, `instruct`). Do NOT use deprecated `gte-rerank`.
 - **Frontend Stack:** Vite + React + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite` plugin in `vite.config.ts` and `@import "tailwindcss";` in `src/index.css`; do NOT run legacy `npx tailwindcss init`).
 - **Safety:** Do NOT read or overwrite `.env`; create/update `.env.example` instead.

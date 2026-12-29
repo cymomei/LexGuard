@@ -1,9 +1,11 @@
 import { Activity, BookOpenText, BrainCircuit, Check, ChevronDown, Clock3, ExternalLink, Pause, Route, X } from 'lucide-react'
 import type { LegalCitation } from './types/protocol'
-import type { Work } from './workspace'
+import type { ReactNode } from 'react'
+import type { Panel, Work } from './workspace'
 import { fields, formatFact } from './facts'
 
 const names:Record<string,string>={
+ parse_document:'解析文档与归档',chunk_document:'生成知识切片',embed_and_upsert:'向量化与入库',
  update_case_profile:'提取案情要素',ask_clarification:'补充关键事实',hybrid_retrieve_node:'混合检索与精排',
  grade_retrieval_confidence:'评估检索置信度',rewrite_query:'改写检索问题',safe_refusal_guard:'安全边界检查',
  generate_syllogism_answer:'生成法律意见',parse_and_detect_parties:'解析合同与主体',
@@ -26,12 +28,7 @@ function Citation({cite:c}:{cite:LegalCitation}){
   </details>
 }
 
-export function TracePanel({work}:{work:Work}){
-  const {mode,room}=work
-  const {steps,status,cites}=room[mode]
-  const p=room.profile
-  const parties=room.contract.pending?.task_type==='contract'?room.contract.pending:room.file
-  const preview=mode==='consult'?['提取案情要素','检索法律依据','生成法律意见']:['确认审查立场','审查合同条款','核验引用与汇总']
+export function TraceFrame({steps,status,preview,children}:Pick<Panel,'steps'|'status'> & {preview:string[];children:ReactNode}){
   return <aside className="panel trace">
     <div className="panel-title"><h2><Activity size={19}/>白盒追踪</h2><span className={'status '+status}><i/>{statuses[status]}</span></div>
     <div className="scroll">
@@ -42,12 +39,24 @@ export function TracePanel({work}:{work:Work}){
         <ol className="timeline">
           {steps.map((x,i)=><li key={i} className={x.status}>
             <i>{x.status==='completed'?<Check/>:x.status==='interrupted'?<Pause/>:x.status==='error'?<X/>:null}</i>
-            <span title={x.name}>{names[x.name]||x.name}</span><small>{x.ms==null?'执行中':x.ms+' ms'}</small>
+            <span title={x.name}>{names[x.name]||x.name}</span><small>{x.ms==null?(x.status==='error'?'已中断':'执行中'):x.ms+' ms'}</small>
           </li>)}
           {!steps.length && status==='idle' && preview.map((name,i)=><li className="planned" key={name}><i>{i+1}</i>{name}<small>待执行</small></li>)}
           {!steps.length && status!=='idle' && <p className="muted">{status==='paused'?'等待确认后继续执行':'当前快照未包含节点耗时'}</p>}
         </ol>
       </section>
+      {children}
+    </div>
+  </aside>
+}
+
+export function TracePanel({work}:{work:Work}){
+  const {mode,room}=work
+  const {steps,status,cites}=room[mode]
+  const p=room.profile
+  const parties=room.contract.pending?.task_type==='contract'?room.contract.pending:room.file
+  const preview=mode==='consult'?['提取案情要素','检索法律依据','生成法律意见']:['确认审查立场','审查合同条款','核验引用与汇总']
+  return <TraceFrame steps={steps} status={status} preview={preview}>
       <section><h3><BrainCircuit size={18}/>{mode==='consult'?'案情工作记忆':'审查信息'}</h3>
         {mode==='consult' ? p ? <div className="facts">
           <b>{[p.dispute_category,p.user_role].filter(Boolean).join(' · ')||'一般咨询'}</b>
@@ -63,6 +72,5 @@ export function TracePanel({work}:{work:Work}){
       <section><h3><BookOpenText size={17}/>法律依据<span className="badge">{cites.length}</span></h3>
         {cites.length?cites.map(c=><Citation key={c.chunk_id} cite={c}/>):<p className="placeholder">{status==='done'?'本次未返回可展示的法律依据。':'检索到的法条与指导案例将在这里显示。'}</p>}
       </section>
-    </div>
-  </aside>
+  </TraceFrame>
 }

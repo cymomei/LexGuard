@@ -29,11 +29,32 @@ def test_corpus_shapes_and_sample():
     seed, small, full = (
         [x for x in load_jsonl(path)] for path in (SEED_PATH, SAMPLE, DEFAULT_CORPUS)
     )
-    assert (len(seed), len(small), len(full)) == (24, 200, 3309)
+    assert (len(seed), len(small), len(full)) == (24, 200, 3711)
     full_by_id = {x.chunk_id: x for x in full}
     assert all(full_by_id[x.chunk_id] == x for x in small)
     assert {x.chunk_id for x in seed} <= {x.chunk_id for x in small}
     assert all(x.source_url and str(x.source_url) in x.parent_context for x in full)
+
+
+def test_procedure_laws_match_sources_and_corpus():
+    from scripts.build_procedure import LAWS, article_no, chunks
+
+    delta = load_jsonl(DATA / "corpus/procedure_402.jsonl")
+    full = {row.chunk_id: row for row in load_jsonl(DEFAULT_CORPUS)}
+    assert len(delta) == 402
+    assert all(full[row.chunk_id] == row for row in delta)
+    sources = json.loads((DATA / "audit/procedure_sources.json").read_text("utf8"))
+    for stem, (name, _, date, count) in LAWS.items():
+        text = (DATA / f"sources/{stem}.txt").read_text("utf8")
+        url = sources[stem]["sources"][0]["url"]
+        rows = [r for r in delta if r.title == f"《中华人民共和国{name}》"]
+        assert [r.article_no for r in rows] == [article_no(i + 1) for i in range(count)]
+        for row, source in zip(rows, chunks(stem, text, url), strict=True):
+            assert row.content == source["content"]
+            assert row.parent_context == source["parent_context"] + f"\n来源：{url}"
+            assert row.effective_date == date and row.validity_status == "现行有效"
+    assert "（四）" in full["statute_civil_procedure_0122"].content
+    assert "（三）选定的仲裁机构。" in full["statute_arbitration_0027"].content
 
 
 def test_dataset_constraints(tmp_path: Path):

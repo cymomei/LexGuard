@@ -1,6 +1,14 @@
 # LexGuard 法律语料优化与验收记录
 
-基于本地项目 `85e497e` 与原始交付包 `lexguard_day12`，核对日期为 2026-12-28。项目种子保持不变。
+## 当前全量与向量库
+
+2026-12-29 已向全量语料和 LIVE Milvus 增加民事诉讼法 306 条、仲裁法 96 条。现有 3,711 条，含现行法条 3,543 条、已废止法条 48 条、指导案例 120 件。劳动争议调解仲裁法原有 54 条保留。三法共 456 条的入库字段和向量已回读验证。[验收记录](../docs/THREE_LAWS_INGESTION_GUIDE.md) · [双源核对](audit/procedure_sources.json) · [向量检索抽查](../reports/procedure_retrieval.json)
+
+根目录执行 `uv run python -m scripts.build_procedure` 可从已校验的正文快照重建本次增量并合并至原基线，重复执行不增加行数。全量已含 [402 条增量](corpus/procedure_402.jsonl)，两者不可拼接。种子与样本未改动。
+
+## 3,309 条历史基线
+
+以下记录基于本地项目 `85e497e` 与原始交付包 `lexguard_day12`，核对日期为 2026-12-28。原全量校验值见 `audit/checks.json` 的 `before_procedure_sha256`，现全量使用 `output_sha256`，均按 LF 计算。
 
 **使用时只选一个 JSONL 文件。** [全量语料](corpus/legal_knowledge.jsonl) 用于正式联调，[200 条样本](corpus/sample_200.jsonl) 用于快速检查。样本是全量的严格子集，两者都包含项目种子的 24 个 ID。勿将原交付包、种子、样本和全量串接。无需替换项目默认种子。
 

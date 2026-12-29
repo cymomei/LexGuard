@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     )
 
     mock_external_services: bool = True
+    admin_token: SecretStr = SecretStr("lexguard-admin-2026")
     mock_corpus_path: Path | None = None
     cors_origins: list[str] = [
         "http://localhost:5173",
@@ -39,7 +40,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("reasoning_llm", "reasoning_llm_model"),
     )
     embedding_model: Literal["text-embedding-v4"] = "text-embedding-v4"
-    rerank_model: Literal["qwen3-rerank"] = "qwen3-rerank"
+    rerank_model: Literal["qwen3.7-text-rerank", "qwen3-rerank"] = "qwen3.7-text-rerank"
 
     milvus_uri: str = "http://192.168.91.222:19530"
     milvus_token: SecretStr = SecretStr("")

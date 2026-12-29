@@ -5,9 +5,11 @@ import json
 import logging
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic
+from weakref import WeakValueDictionary
 
 import httpx
 from langchain_core.exceptions import OutputParserException
@@ -78,6 +80,15 @@ class SparseIndex:
         return [self.rows[i].chunk_id for i in matches[:limit]]
 
 
+class _Uploads:
+    def __init__(self):
+        self.rows: dict[str, LegalCitation] = {}
+
+
+# 同一语料的应用与独立 search_legal_knowledge 调用共享模拟库，随应用释放。
+_uploads: WeakValueDictionary[Path, _Uploads] = WeakValueDictionary()
+
+
 @lru_cache(maxsize=8)
 def _offline_index(
     types: tuple[str, ...], effective: bool, path: Path = SEED_PATH
@@ -122,13 +133,35 @@ class RetrievalService:
         self.collection = storage.settings.milvus_collection
         self._indexes: dict[str, tuple[float, SparseIndex]] = {}
         self._lock = asyncio.Lock()
+        self._path = (storage.settings.mock_corpus_path or SEED_PATH).resolve()
+        if storage.settings.mock_external_services:
+            self._uploads = _uploads.setdefault(self._path, _Uploads())
+
+    async def sync_knowledge(
+        self, *, added: Sequence[LegalCitation] = (), removed: Sequence[str] = ()
+    ) -> None:
+        """写入或删除后立即失效所有过滤组合，下次 LIVE 检索强一致重建。"""
+        async with self._lock:
+            if self.storage.settings.mock_external_services:
+                rows = self._uploads.rows
+                for key in removed:
+                    rows.pop(key, None)
+                rows.update((row.chunk_id, row) for row in added)
+            self._indexes.clear()
 
     async def refresh_sources(
         self, sources: list[LegalCitation]
     ) -> list[LegalCitation]:
         """续聊前按主键回查。已删除、失效或正文变更的历史命中不能沿用旧精排分。"""
         if self.storage.settings.mock_external_services:
-            return [c for c in sources if c.validity_status == "现行有效"]
+            return [
+                c
+                for c in sources
+                if c.validity_status == "现行有效"
+                and (
+                    not c.chunk_id.startswith("kb_") or c.chunk_id in self._uploads.rows
+                )
+            ]
         ids = json.dumps([c.chunk_id for c in sources], ensure_ascii=False)
         rows = await self.storage.milvus.query(
             collection_name=self.collection,
@@ -231,10 +264,17 @@ class RetrievalService:
         config = self.storage.settings
         async with BailianClient(config) as models:
             if config.mock_external_services:
-                path = (config.mock_corpus_path or SEED_PATH).resolve()
                 index = await asyncio.to_thread(
-                    _offline_index, types, only_effective, path
+                    _offline_index, types, only_effective, self._path
                 )
+                added = [
+                    row
+                    for row in self._uploads.rows.values()
+                    if row.doc_type in types
+                    and (not only_effective or row.validity_status == "现行有效")
+                ]
+                if added:
+                    index = await asyncio.to_thread(SparseIndex, index.rows + added)
                 rankings, keywords = [], query
             else:
                 async with asyncio.TaskGroup() as group:

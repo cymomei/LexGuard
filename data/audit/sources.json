@@ -213,6 +213,18 @@
       "input": "laws/xzfg-ec5eb2c922.json",
       "source_id": "ff8080816f3cbb3c016f40927caf049c",
       "effective_date": "2008-09-18"
+    },
+    "《中华人民共和国民事诉讼法》": {
+      "url": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+      "input": "sources/civil_procedure.txt",
+      "source_id": "civil_procedure_2024-01-01",
+      "effective_date": "2024-01-01"
+    },
+    "《中华人民共和国仲裁法》": {
+      "url": "https://www.moj.gov.cn/pub/sfbgw/gwxw/xwyw/202509/t20250913_525029.html",
+      "input": "sources/arbitration.txt",
+      "source_id": "arbitration_2026-03-01",
+      "effective_date": "2026-03-01"
     }
   },
   "cases": {

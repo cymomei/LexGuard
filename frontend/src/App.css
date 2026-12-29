@@ -12,6 +12,31 @@ header .shell{display:flex;align-items:center;height:76px}
 .health.offline i{color:#bd6446}
 .health b{font-size:10px;border:1px solid #c7e6de;border-radius:5px;color:#117361;background:#eff9f5;padding:1px 6px;letter-spacing:.05em}
 .actions{margin-left:auto;gap:16px}
+.kb-dialog{margin:auto;width:min(420px,92vw);padding:26px;border-radius:16px;color:inherit;box-shadow:0 25px 80px #0a312d33}
+.kb-dialog::backdrop{background:#0a29265e}
+.kb-dialog form{display:grid;gap:16px}
+.kb-dialog p{font-size:13px}
+.kb .scroll>form,.kb section{padding:20px 26px}
+.kb section{border-top:1px solid var(--line)}
+.kb .dropzone{padding:18px;margin:0;gap:6px;max-width:none;text-align:center}
+.kb .dropzone strong{font-size:15px}
+.kb-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0;font-size:13px;color:#44645e}
+.kb-title{grid-column:1/-1}
+.kb-fields input,.kb-fields select{margin-top:5px;height:39px}
+.kb section h3{margin-bottom:12px}
+.kb section p{font-size:13px;line-height:1.8}
+.kb-preview{max-height:330px;overflow:auto;margin-top:12px}
+.kb-preview details{border:1px solid var(--line);padding:10px 14px;border-radius:9px;margin-bottom:6px}
+.kb-preview details[open]{background:#f6fbf9}
+.kb-preview details[open] summary{margin-bottom:8px}
+.kb-preview summary b{color:var(--green)}
+.kb-preview summary span{flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.kb-preview p{white-space:pre-wrap;margin-top:8px}
+.kb-doc{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
+.kb-doc button:first-child{flex:1;min-width:0;align-items:flex-start;text-align:left;flex-direction:column;gap:3px;padding:12px 0}
+.kb-doc button:first-child:hover,.kb-doc button[aria-pressed=true]{color:var(--green)}
+.kb-doc button:last-child{color:#aa453e;font-size:13px;flex-shrink:0}
+.kb-access[aria-pressed=true]{font-weight:650}
 .sessions{position:relative}
 .sessions summary{padding:10px;color:#45605c;font-weight:550;border-radius:7px}
 .sessions summary:hover,.history button:hover,.history button[aria-pressed=true]{background:#f1f7f5;color:var(--green)}
@@ -146,6 +171,15 @@ progress::-webkit-progress-value{background:#329e82;border-radius:6px}
   .sessions summary span{display:none}.menu{position:fixed;top:59px;right:3vw}
 }
 @media(max-width:600px){
+  header .shell{height:auto;flex-wrap:wrap;padding:9px 0;row-gap:6px}
+  header .actions{width:100%;justify-content:flex-end;gap:10px}
+  .actions .kb-access{margin-right:auto}
+  .actions .text-action{font-size:12px}
+  .kb .scroll>form,.kb section{padding:15px}
+  .kb-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kb-fields select,.kb-fields input:not([type=file]){padding:6px}
+  .kb .panel-title{padding:0 14px}
+  .kb .dropzone small{max-width:245px}
   .shell{width:94%}.brand{font-size:16px;gap:4px}.brand img{width:27px;margin:0}
   .actions{gap:3px}.actions .primary{padding:8px;font-size:12px;gap:3px}
   .sessions summary{padding:7px;gap:2px}.sessions summary svg:last-child{display:none}

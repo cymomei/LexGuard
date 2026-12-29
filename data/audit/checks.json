@@ -45,6 +45,9 @@
   "original_sha256": "2ae4f24fcbd075b06ef79dd956b1c8c96ca5965fd194530325451a0b9f6f591f",
   "original_sample_sha256": "3018d28d91a30f9595fd3d0fec9c9a2309daa0f2b1c3636b5f334b679a93891b",
   "seed_sha256": "a73865aadcbe7e2b6f3258cc9903b33ba5d6c3bf3ffd7d8269bff2a70b1b357c",
-  "output_sha256": "3dd5f1f281b97baf1e94558eb5f84502bf6f46a893f2a7c6238372eefe076c69",
-  "sample_sha256": "baefcf8b57f0d1862dd5482e612453757c234d22a015ed4c55b9fe09a4e174fd"
+  "output_sha256": "abd7dbd7cf0593ba39c39687f1fdecfda7fca2601c971fa79ad4638ec6adca43",
+  "sample_sha256": "baefcf8b57f0d1862dd5482e612453757c234d22a015ed4c55b9fe09a4e174fd",
+  "before_procedure_sha256": "3dd5f1f281b97baf1e94558eb5f84502bf6f46a893f2a7c6238372eefe076c69",
+  "procedure_rows": 402,
+  "procedure_sha256": "9adab1288fde49d7c85ba78a04c3d0f644154ff2e66245bf8dd516ae8bd6d0d7"
 }
