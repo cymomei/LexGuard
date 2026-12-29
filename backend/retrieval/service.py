@@ -123,6 +123,26 @@ class RetrievalService:
         self._indexes: dict[str, tuple[float, SparseIndex]] = {}
         self._lock = asyncio.Lock()
 
+    async def refresh_sources(
+        self, sources: list[LegalCitation]
+    ) -> list[LegalCitation]:
+        """续聊前按主键回查。已删除、失效或正文变更的历史命中不能沿用旧精排分。"""
+        if self.storage.settings.mock_external_services:
+            return [c for c in sources if c.validity_status == "现行有效"]
+        ids = json.dumps([c.chunk_id for c in sources], ensure_ascii=False)
+        rows = await self.storage.milvus.query(
+            collection_name=self.collection,
+            filter=f'validity_status == "现行有效" and chunk_id in {ids}',
+            output_fields=OUTPUT_FIELDS,
+            consistency_level="Strong",
+        )
+        current = {r["chunk_id"]: LegalCitation.model_validate(r) for r in rows}
+        return [
+            c
+            for c in sources
+            if c.model_copy(update={"rerank_score": 0.0}) == current.get(c.chunk_id)
+        ]
+
     async def _live_index(self, expression: str) -> SparseIndex:
         async with self._lock:
             cached = self._indexes.get(expression)

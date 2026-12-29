@@ -49,8 +49,8 @@ function Answer({text}:{text:string}){
     if(/^(大前提|小前提|结论与行动建议)$/.test(line)) return <h3 key={i}>{line}</h3>
     const parts=line.match(/^(大前提|小前提|结论与行动建议|合计)[：= ]+(.*)$/)
     if(parts) return <p key={i}><strong>{parts[1]}　</strong>{parts[2]}</p>
-    const label=line.match(/^(?:#{1,5}\s+|\*\*)(.*?)(?:\*\*)?$/)
-    if(label && !line.startsWith('**'))return <h3 key={i}>{label[1]}</h3>
+    const label=line.trim().match(/^#{1,5}\s+(.+)$|^\*\*([^*]+)\*\*$/)
+    if(label)return <h3 key={i}>{(label[1] || label[2]).replaceAll('**','')}</h3>
     return line && <p key={i}>{line.split('**').map((piece,j)=>j%2?<b key={j}>{piece}</b>:piece)}</p>
   })}</div>
 }

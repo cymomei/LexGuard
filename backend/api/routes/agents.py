@@ -69,7 +69,9 @@ class AgentGateway:
             "search": retrieval.search,
         }
         self.graphs = {
-            "consult": build_consult_graph(**options),
+            "consult": build_consult_graph(
+                **options, refresh_sources=retrieval.refresh_sources
+            ),
             "contract": build_contract_graph(
                 **options,
                 save_report=self.save_report

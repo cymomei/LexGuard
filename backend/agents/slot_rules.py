@@ -1,5 +1,6 @@
 """槽位键与 CaseProfile 及计算工具对齐，字典顺序即追问顺序。"""
 
+import re
 from collections.abc import Collection
 
 from backend.schemas.protocol import CaseProfile
@@ -30,6 +31,79 @@ SLOT_RULES: dict[str, dict[str, str]] = {
         "borrow_days": "这次希望核算的计息期间共多少天？",
     },
 }
+
+_ACTION = re.compile(
+    r"起诉|维权|立案|诉状|仲裁申请|申请.{0,4}仲裁|证据|举证|取证|管辖|投诉|流程|步骤|怎么办|怎么讨|如何讨|怎么索赔|如何索赔|怎么告|去哪告"
+)
+_GENERAL = re.compile(
+    r"法条|规定|什么是|是什么|何为|如何理解|第[零〇一二三四五六七八九十百千万\d]+条|上限|最长|怎么算的|如何计算|计算(?:标准|规则|方法|公式)|适用条件|哪些情形|一般来说|一般情况下"
+)
+_AMOUNT_REQUEST = re.compile(
+    r"(?:赔|拿|给|付|补偿|赔偿|赔偿金|补偿金|利息|本息|还|领|主张)(?:到|得|我|给我|为|是|有|能有)?多少(?!天|年|份|种|倍)"
+    r"|多少(?:钱|元|赔偿|补偿|利息)|(?:核算|估算|测算|算算|算一下|帮.{0,3}算)|(?:补偿金|赔偿金|利息)呢"
+)
+CALC_SLOTS = {
+    "劳动争议": {"work_months", "avg_monthly_salary"},
+    "民间借贷": {
+        "principal_promised",
+        "pre_deducted_fee",
+        "agreed_annual_rate",
+        "lpr_1y",
+        "borrow_days",
+    },
+}
+
+
+def consultation_intent(category: str, question: str) -> str:
+    """区分问计算规则、要实际金额和询问维权路径。仅实际金额可触发工具。"""
+    subject = (
+        category == "劳动争议"
+        and re.search(
+            r"经济补偿|补偿金|辞退|解雇|裁员|解除|开除|代通知金|2N|N\+1",
+            question,
+            re.IGNORECASE,
+        )
+    ) or (category == "民间借贷" and re.search(r"利息|本息|计息|砍头息|利率", question))
+    general = _GENERAL.search(question)
+    personal_amount = _AMOUNT_REQUEST.search(question)
+    if general and not re.search(r"我|本案|月薪|工龄|帮忙算|本金\d|借了\d", question):
+        return "general"
+    if (
+        subject
+        and not re.search(r"(?:不用|无需|不必|不需要|不想).{0,4}算", question)
+        and (
+            personal_amount
+            or (
+                not general and re.search(r"怎么算|计算|算利息|算赔偿|算补偿", question)
+            )
+        )
+    ):
+        return "calculate"
+    if _ACTION.search(question):
+        return "action"
+    if general:
+        return "general"
+    return "assess"
+
+
+def relevant_slots(category: str, question: str) -> set[str]:
+    intent = consultation_intent(category, question)
+    if intent == "calculate":
+        return CALC_SLOTS[category]
+    if intent == "assess":
+        if category == "劳动争议" and re.search(
+            r"解除|辞退|解雇|开除|裁员|辞职", question
+        ):
+            return {"termination_reason"}
+        if category == "房屋租赁" and re.search(
+            r"扣押金|押金|提前解约|提前退租|违约金", question
+        ):
+            return {"disputed_clause"}
+        if category == "民间借贷" and re.search(
+            r"到期|逾期|能否要求.{0,5}还|能要求.{0,5}还", question
+        ):
+            return {"due_date"}
+    return set()
 
 
 def clarification_questions(

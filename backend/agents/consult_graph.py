@@ -1,11 +1,18 @@
 """带案情记忆、主动追问和检索重试边界的法律咨询图。"""
 
+import asyncio
 import json
 import re
 from typing import Annotated, TypedDict
 
 from langchain_core.exceptions import OutputParserException
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -14,23 +21,39 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from backend.agents.checkpointer import memory_saver
+from backend.agents.citation_check import supported_references
+from backend.agents.consult_answer import (
+    answer_instructions,
+    known_topics,
+    offline_answer,
+    verified_chunks,
+)
 from backend.agents.facts import (
     BLOCKED,
+    CONSUMER,
     LABOR,
-    LABOR_CALC,
-    LEASE,
     LOAN,
-    LOAN_CALC,
+    RENOVATION,
     STOP,
+    TRAINING,
     extract_offline,
+    is_contract_excerpt,
     merge_profile,
+    normalize_pasted_text,
 )
-from backend.agents.slot_rules import SLOT_RULES, clarification_questions
+from backend.agents.slot_rules import (
+    CALC_SLOTS,
+    SLOT_RULES,
+    clarification_questions,
+    consultation_intent,
+    relevant_slots,
+)
 from backend.agents.tracing import emit, traced
 from backend.core.bailian import BailianClient
 from backend.core.config import Settings, get_settings
 from backend.mcp_servers.legal_calc import LEGAL_TOOLS
 from backend.prompts.templates import (
+    CITATION_PROMPT,
     HYDE_PROMPT,
     SLOT_EXTRACTION_PROMPT,
     SYLLOGISM_PROMPT,
@@ -47,11 +70,16 @@ class ConsultState(TypedDict, total=False):
     messages: Annotated[list[BaseMessage], add_messages]
     message: str
     question: str
+    latest_input: str
+    answer_mode: str
+    case_start: int
+    prior_citations: list[LegalCitation]
     supplement: str | dict | None
     case_profile: CaseProfile
     clarification_count: int
     questions: dict[str, str]
     rewritten_query: str
+    additional_queries: list[str]
     rewrite_count: int
     citations: list[LegalCitation]
     top_score: float
@@ -61,55 +89,117 @@ class ConsultState(TypedDict, total=False):
     final_answer: str
 
 
-def _required(profile: CaseProfile, question: str) -> set[str]:
-    category = profile.dispute_category
+def _mode(question: str, category: str, continuing: bool) -> str:
+    if is_contract_excerpt(question):
+        return "clause"
+    intent = consultation_intent(category, question)
     if (
-        category == LOAN
-        and re.search(r"利率.*(?:合法|有效|受保护|上限)", question)
-        and not re.search(r"利息多少|算一下|计算|核算", question)
+        continuing
+        and intent not in {"calculate", "general"}
+        and not re.search(
+            r"[?？]|怎么|如何|什么|能否|是否|多少|请问|合法吗|可以吗|帮我|想问|起诉状|解释一下",
+            question,
+        )
     ):
-        return set()
-    if re.search(
-        r"法条|规定|什么是|如何理解|第.+条|上限|最长|怎么算的", question
-    ) and not re.search(r"我|本案|帮忙算|能拿多少|能赔多少", question):
-        return set()
-    if category == LABOR and LABOR_CALC.search(question):
-        return {"work_months", "avg_monthly_salary"}
-    if category == LOAN and LOAN_CALC.search(question):
-        return {
-            "principal_promised",
-            "pre_deducted_fee",
-            "agreed_annual_rate",
-            "lpr_1y",
-            "borrow_days",
-        }
-    return set(SLOT_RULES.get(category, {}))
+        return "followup"
+    return intent
 
 
-def _search_terms(question: str, profile: CaseProfile) -> str:
+_FORMAT = "民法典 提供格式条款一方不合理免除责任 限制或排除对方主要权利 格式条款无效"
+_CONDITION = (
+    "民法典 附条件的民事法律行为 当事人为自己的利益不正当促成条件成就 视为条件不成就"
+)
+_PERFORMANCE = "民法典 不履行合同义务 履行不符合约定 继续履行 违约责任"
+_NOTICE = "民法典 提供格式条款 未履行提示或者说明义务 主张该条款不成为合同内容"
+_CONSUMER_PATH = (
+    "消费者与经营者发生争议的解决途径 投诉 仲裁协议 提请仲裁机构仲裁 人民法院诉讼"
+)
+
+
+def _search_plan(
+    question: str, profile: CaseProfile, mode: str, *, offline: bool
+) -> list[str]:
+    category = profile.dispute_category
+    if mode == "clause":
+        queries = []
+        if re.search(r"免责|免除|放弃|不再?承担|无权|不得|格式条款|概不", question):
+            queries.extend([_FORMAT, _NOTICE])
+        if re.search(r"若|条件|视为|拒绝|累计|达到", question):
+            queries.append(_CONDITION)
+        if not queries:
+            # 排除合同内部编号，不能将其当作法规条号。
+            terms = re.sub(r"第[零〇一二三四五六七八九十百千万\d]+条", "", question)
+            queries.append(f"{category} {terms[:300]}")
+        queries.append(_PERFORMANCE)
+        if category == TRAINING:
+            queries.append(
+                "消费者权益保护法 经营者以格式条款排除限制消费者权利 免除责任 无效"
+            )
+        return queries
+    if mode == "followup":
+        if category == TRAINING:
+            queries = [_PERFORMANCE]
+            if re.search(r"推荐|岗位|拒|没去|offer|准备周", question, re.IGNORECASE):
+                queries.extend([_FORMAT, _CONDITION])
+            if re.search(r"仲裁", question):
+                queries.append(_CONSUMER_PATH)
+            elif "管辖" in question:
+                queries.append(_NOTICE)
+            if re.search(r"写入|写进|合同里|补充协议", question):
+                queries.append(
+                    "民法典 依法成立的合同 对当事人具有法律约束力 按照约定全面履行义务"
+                )
+            return queries
+        question = f"{profile.confirmed_facts[0][:150]} {question}"
+    queries = [_search_terms(question, profile, offline=offline)]
+    if mode == "action" and category in {TRAINING, CONSUMER}:
+        queries.append(_CONSUMER_PATH)
+    elif mode == "action" and category == RENOVATION:
+        queries.append("当事人协商一致可以变更合同 变更价款约定不明确 推定为未变更")
+    return queries
+
+
+def _search_terms(question: str, profile: CaseProfile, *, offline: bool) -> str:
     category = profile.dispute_category
     if re.search(r"第[零一二三四五六七八九十百千万\d]+条|指导案例\d+号", question):
         return question
-    if category == LABOR and LABOR_CALC.search(question):
+    if category == LABOR and re.search(
+        r"解除|辞退|赔偿金|经济补偿|裁员|开除", question
+    ):
         return "劳动合同法 违法解除 经济补偿 赔偿金 第四十七条 第八十七条"
-    if category == LOAN and LOAN_CALC.search(question):
+    if category == LOAN and re.search(r"利息|计息|砍头息|利率|本金", question):
         if "利率" in question and "预扣" not in question and "砍头息" not in question:
             return "民间借贷 借款利率 一年期贷款市场报价利率四倍"
         return "民间借贷 预扣利息 砍头息 实际本金 利率 LPR 四倍"
+    if category in {TRAINING, CONSUMER, "服务合同纠纷"} and re.search(
+        r"退款|退费|退钱|不退|预付", question
+    ):
+        if offline:
+            return "民法典 不履行合同义务 违约责任 格式条款"
+        return f"{category} 经营者收取预付款未按约定提供服务 消费者要求退回预付款并支付利息 违约责任"
+    if category == RENOVATION and re.search(r"工期|延误|拖延|加价|停工", question):
+        return "合同一方迟延履行 不履行合同义务 违约责任 继续履行 赔偿损失 约定违约金"
     return f"{category} {question}".strip()
 
 
 def _tool_request(
     profile: CaseProfile, question: str
 ) -> tuple[StructuredTool, dict] | None:
-    required = _required(profile, question)
-    if profile.missing_critical_slots or not required:
+    category = profile.dispute_category
+    if (
+        profile.missing_critical_slots
+        or consultation_intent(category, question) != "calculate"
+    ):
         return None
     numbers = profile.key_numbers
-    if profile.dispute_category == LABOR and LABOR_CALC.search(question):
+    if category == LABOR:
         reason = f"{question} {numbers.get('termination_reason', '')}"
         mode = "N"
-        if re.search(r"违法解除|违法辞退|违法开除|2N|赔偿金", reason, re.IGNORECASE):
+        if re.search(
+            r"(?:违法|无故|无理由|无正当理由)(?:解除|辞退|开除|解雇)|2N|赔偿金",
+            reason,
+            re.IGNORECASE,
+        ):
             mode = "2N"
         elif re.search(r"N\+1|代通知金|未提前通知", reason, re.IGNORECASE):
             mode = "N+1"
@@ -120,9 +210,9 @@ def _tool_request(
             "last_month_salary": numbers.get("last_month_salary"),
             "termination_type": mode,
         }
-    if profile.dispute_category == LOAN and LOAN_CALC.search(question):
+    if category == LOAN:
         return TOOLS["calc_loan_overdue_interest"], {
-            key: numbers[key] for key in required
+            key: numbers[key] for key in CALC_SLOTS[LOAN]
         }
     return None
 
@@ -154,6 +244,12 @@ async def _calculate(
                 "error": "核算参数无效，请核对工资、工龄、本金、利率或期间。",
             }
         ], []
+    # 工具附带的通用法条说明未经本轮召回，不能作为模型的引文来源。
+    result["rules"] = [
+        rule
+        for rule in result["rules"]
+        if supported_references(rule, state["citations"])
+    ]
     if history:
         history.append(
             ToolMessage(
@@ -162,30 +258,6 @@ async def _calculate(
             )
         )
     return [{"tool": tool.name, **result}], history
-
-
-def _offline_answer(state: ConsultState, results: list[dict]) -> str:
-    profile = state["case_profile"]
-    law = "\n".join(
-        f"{c.title}{c.article_no}：{c.content}" for c in state["citations"][:2]
-    )
-    facts = "；".join(profile.confirmed_facts[-3:]) or state["question"]
-    detail = ""
-    if results:
-        result = results[0]
-        detail = result.get("error") or "\n".join([*result["rules"], result["formula"]])
-        if "mode" in result:
-            detail = f"按 {result['mode']} 情形核算，须先确认适用条件。\n{detail}"
-    elif profile.missing_critical_slots:
-        detail = "信息不足，暂不核算金额。仍需核对：" + " ".join(
-            clarification_questions(profile).values()
-        )
-    advice = {
-        LABOR: "核对解除事由和通知时间，保存劳动合同、工资流水、考勤和解除通知。可向劳动争议仲裁机构申请仲裁。",
-        LOAN: "核对实际到账本金、利息约定和合同成立日，保留借条、银行流水、还款及催告记录。",
-        LEASE: "核对租约与实际履行情况，保留租约、交接记录、付款凭证和书面沟通记录。",
-    }.get(profile.dispute_category, "请结合合同原文及履行证据核实上述规则的适用条件。")
-    return f"大前提\n{law}\n\n小前提\n{facts}\n{detail}\n\n结论与行动建议\n{advice}"
 
 
 def _finish(answer: str, results: list[dict]) -> dict:
@@ -201,6 +273,7 @@ def build_consult_graph(
     *,
     settings: Settings | None = None,
     search=None,
+    refresh_sources=None,
 ):
     config = settings or get_settings()
     retrieve = search or search_legal_knowledge
@@ -212,16 +285,15 @@ def build_consult_graph(
         form = supplement if isinstance(supplement, dict) else {}
         if fresh:
             message = state.get("message") or state["messages"][-1].content
-            question = message
         else:
             message = json.dumps(form, ensure_ascii=False) if form else str(supplement)
-            question = state["question"]
+        message = normalize_pasted_text(message)
+        question = message if fresh else state["question"]
         previous = state.get("case_profile", CaseProfile())
         count = 0 if fresh else state["clarification_count"]
         blocked = bool(BLOCKED.search(question) or BLOCKED.search(message))
-        if config.mock_external_services or blocked:
-            extracted = extract_offline(message, previous)
-        else:
+        prediction = None
+        if not config.mock_external_services and not blocked and not form:
             prompt = SLOT_EXTRACTION_PROMPT.format(
                 case_profile=previous.model_dump_json(),
                 slot_rules=json.dumps(SLOT_RULES, ensure_ascii=False),
@@ -229,32 +301,59 @@ def build_consult_graph(
             )
             async with BailianClient(config) as models:
                 try:
-                    extracted = await models.fast_llm.with_structured_output(
+                    prediction = await models.fast_llm.with_structured_output(
                         CaseProfile, method="json_schema"
                     ).ainvoke(prompt)
                 except (ValidationError, OutputParserException):
-                    extracted = extract_offline(message, previous)
+                    prediction = None
+        if form:
+            extracted = CaseProfile(
+                dispute_category=previous.dispute_category, confirmed_facts=[message]
+            )
+        else:
+            pending = list(state["questions"]) if not fresh else []
+            answering = pending[0] if len(pending) == 1 else ""
+            extracted = extract_offline(
+                message, previous, prediction, answering=answering
+            )
+            if answering == "avg_monthly_salary" and (
+                salary := re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*元?\s*", message)
+            ):
+                form = {"avg_monthly_salary": float(salary[1])}
         profile = merge_profile(previous, extracted, form)
-        # 仅更正数字时沿用上一次计算意图，避免重新追问整个领域。
-        if (
-            fresh
-            and state.get("tool_results")
-            and extracted.key_numbers
+        same_case = (
+            bool(previous.confirmed_facts)
             and profile.dispute_category == previous.dispute_category
-            and re.search(r"改为|更正|调整为|算错|重新算", message)
-            and not LABOR_CALC.search(message)
-            and not LOAN_CALC.search(message)
+        )
+        mode = _mode(question, profile.dispute_category, fresh and same_case)
+        # 只有核算参数更正延续上次的计算请求，普通续聊以本轮原话为主。
+        if (
+            mode == "followup"
+            and state.get("tool_results")
+            and extracted.key_numbers.keys()
+            & (
+                CALC_SLOTS.get(profile.dispute_category, set())
+                | {"local_avg_salary", "last_month_salary"}
+            )
         ):
             question = state["question"]
+            mode = "calculate"
         if (
             fresh
             and not profile.dispute_category
-            and not re.search(r"合同|违约|法典|法条|法律|仲裁|诉讼|法规|赔偿", question)
+            and mode != "clause"
+            and not re.search(
+                r"合同|违约|法典|法条|法律|仲裁|诉讼|法规|赔偿|起诉|立案|维权|权利|责任|合法|违法|管辖",
+                question,
+            )
         ):
             blocked = True
-        missing = clarification_questions(
-            profile, relevant=_required(profile, question)
+        relevant = (
+            relevant_slots(profile.dispute_category, question)
+            if mode in {"assess", "calculate"}
+            else set()
         )
+        missing = clarification_questions(profile, relevant=relevant)
         profile.missing_critical_slots = list(missing)
         stop = (
             STOP.search(message)
@@ -267,8 +366,22 @@ def build_consult_graph(
             profile = previous
         elif missing and not stop:
             decision = "clarify"
+        queries = _search_plan(
+            question, profile, mode, offline=config.mock_external_services
+        )
+        start = state.get("case_start", 0)
+        if not same_case and not blocked:
+            start = len(state.get("messages", [])) - int(
+                not state.get("message") and fresh
+            )
         return {
             "question": question,
+            "latest_input": message,
+            "answer_mode": mode,
+            "case_start": start,
+            "prior_citations": state.get("citations", [])
+            if same_case and mode in {"clause", "followup"}
+            else [],
             "message": "",
             "supplement": None,
             "case_profile": profile,
@@ -278,9 +391,8 @@ def build_consult_graph(
             "questions": missing,
             "decision": decision,
             "clarification_count": count,
-            "rewritten_query": _search_terms(question, profile)
-            if config.mock_external_services
-            else f"{profile.dispute_category} {question}",
+            "rewritten_query": queries[0],
+            "additional_queries": queries[1:],
             "rewrite_count": 0,
             "citations": [],
             "top_score": 0.0,
@@ -307,20 +419,54 @@ def build_consult_graph(
 
     @traced
     async def hybrid_retrieve_node(state: ConsultState) -> dict:
-        rows = await retrieve(state["rewritten_query"], only_effective=True)
-        citations = sorted(
-            [c for c in rows if c.validity_status == "现行有效"],
+        queries = [state["rewritten_query"], *state.get("additional_queries", [])]
+        batches = await asyncio.gather(
+            *(retrieve(query, only_effective=True) for query in queries)
+        )
+        primary = sorted(
+            [c for c in batches[0] if c.validity_status == "现行有效"],
             key=lambda c: c.rerank_score,
             reverse=True,
         )
+        prior = [
+            c
+            for c in state.get("prior_citations", [])
+            if c.rerank_score >= 0.55 and c.validity_status == "现行有效"
+        ]
+        if prior and refresh_sources:
+            prior = await refresh_sources(prior)
+        # 每个新增争点都保留自己的精排结果，历史命中不计入本轮置信度。
+        incremental = state.get("answer_mode") in {"clause", "followup"}
+        # 单一问题保留主检索完整 Top-K。多争点按支路分配候选，避免同一主题挤占全部位置。
+        limit = 1 if incremental else 2
+        main_hits = primary if len(queries) == 1 else primary[:limit]
+        pool = {c.chunk_id: c for c in main_hits}
+        for batch in batches[1:]:
+            matches = [
+                c
+                for c in batch
+                if c.validity_status == "现行有效" and c.rerank_score >= 0.55
+            ]
+            for c in matches[:limit]:
+                pool.setdefault(c.chunk_id, c)
+        for c in prior:
+            if len(pool) >= 9:
+                break
+            pool.setdefault(c.chunk_id, c)
+        citations = list(pool.values())
         emit("citations", "hybrid_retrieve_node", {"citations": citations})
-        return {"citations": citations}
+        # 辅助争点命中不可掩盖主问题依据不足。
+        scores = [c.rerank_score for c in primary]
+        return {
+            "citations": citations,
+            "top_score": max(scores, default=0),
+            "avg_score": sum(scores) / len(scores) if scores else 0,
+        }
 
     @traced
     async def grade_retrieval_confidence(state: ConsultState) -> dict:
-        scores = [c.rerank_score for c in state["citations"]]
-        top = max(scores, default=0)
-        average = sum(scores) / len(scores) if scores else 0
+        top = state["top_score"]
+        average = state["avg_score"]
         if top >= 0.55 or (state["rewrite_count"] and top >= 0.35 and average >= 0.25):
             decision = "generate"
         elif top >= 0.30 and not state["rewrite_count"]:
@@ -345,7 +491,7 @@ def build_consult_graph(
                     ).ainvoke(prompt)
                     query = rewrite.rewritten_query
                 except (ValidationError, OutputParserException):
-                    query = _search_terms(state["question"], profile)
+                    query = _search_terms(state["question"], profile, offline=False)
         return {"rewritten_query": query, "rewrite_count": state["rewrite_count"] + 1}
 
     @traced
@@ -357,7 +503,13 @@ def build_consult_graph(
     async def generate_syllogism_answer(state: ConsultState) -> dict:
         if config.mock_external_services:
             results, _ = await _calculate(state, None)
-            answer = _offline_answer(state, results)
+            answer = offline_answer(
+                state["case_profile"],
+                state["question"],
+                state["citations"],
+                results,
+                mode=state["answer_mode"],
+            )
             for start in range(0, len(answer), 48):
                 emit(
                     "answer_token",
@@ -367,25 +519,50 @@ def build_consult_graph(
         else:
             async with BailianClient(config) as models:
                 results, history = await _calculate(state, models)
+                query = state["question"]
+                profile = state["case_profile"]
+                inputs = [
+                    normalize_pasted_text(m.text)
+                    for m in state["messages"][state["case_start"] :]
+                    if isinstance(m, HumanMessage)
+                ]
+                topics = known_topics(profile, inputs)
+                structure = answer_instructions(state["answer_mode"], topics, profile)
+                if state["latest_input"] != query:
+                    query += f"\n本轮补充：{state['latest_input']}"
+                sources = [
+                    {
+                        "编号": i,
+                        **c.model_dump(
+                            include={"title", "article_no", "content", "doc_type"}
+                        ),
+                    }
+                    for i, c in enumerate(state["citations"], 1)
+                ]
                 prompt = SYLLOGISM_PROMPT.format(
-                    query=state["question"],
-                    case_profile=state["case_profile"].model_dump_json(),
-                    citations=json.dumps(
-                        [c.model_dump() for c in state["citations"]], ensure_ascii=False
-                    ),
+                    query=query,
+                    case_profile=profile.model_dump_json(),
+                    citations=json.dumps(sources, ensure_ascii=False),
                     tool_results=json.dumps(results, ensure_ascii=False),
                 )
                 chunks = []
-                async for chunk in models.reasoning_llm.astream(
-                    [*history, HumanMessage(content=prompt)]
+                if history:
+                    prompt += CITATION_PROMPT
+                else:
+                    history = [SystemMessage(content=CITATION_PROMPT)]
+                prompt += structure
+                stream = models.reasoning_llm.astream(
+                    [*history, HumanMessage(content=prompt)], temperature=0.15
+                )
+                async for text in verified_chunks(
+                    stream,
+                    state["citations"],
+                    known=topics,
+                    profile=profile,
+                    mode=state["answer_mode"],
                 ):
-                    if chunk.text:
-                        chunks.append(chunk.text)
-                        emit(
-                            "answer_token",
-                            "generate_syllogism_answer",
-                            {"text": chunk.text},
-                        )
+                    chunks.append(text)
+                    emit("answer_token", "generate_syllogism_answer", {"text": text})
                 answer = "".join(chunks)
                 if not answer.strip():
                     answer = REFUSAL

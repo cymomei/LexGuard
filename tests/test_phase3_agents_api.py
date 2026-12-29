@@ -9,18 +9,26 @@ import pymupdf
 import pytest
 import pytest_asyncio
 from docx import Document
+from langchain_core.messages import AIMessageChunk
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pymongo.errors import ServerSelectionTimeoutError
 
 from backend.agents import checkpointer, contract_graph
+from backend.agents.consult_answer import action_basis, known_topics, verified_chunks
 from backend.agents.consult_graph import MAX_CLARIFICATIONS, build_consult_graph
 from backend.agents.contract_graph import build_contract_graph
+from backend.agents.facts import extract_offline, merge_profile, normalize_pasted_text
 from backend.api.main import create_app
 from backend.core.config import Settings, get_settings
 from backend.ingestion.loader import load_jsonl
 from backend.parsers.contract_parser import split_clauses
-from backend.schemas.protocol import ClauseRiskItem, LegalCitation, SSETraceEvent
+from backend.schemas.protocol import (
+    CaseProfile,
+    ClauseRiskItem,
+    LegalCitation,
+    SSETraceEvent,
+)
 
 pytestmark = pytest.mark.asyncio
 
@@ -383,6 +391,412 @@ async def test_consult_sse_state_and_stale_resume(api):
     assert any(e.payload["citations"] for e in resumed if e.event_type == "citations")
     assert not (await api.get("/api/threads/a/state")).json()["interrupted"]
     assert (await events(api, "agent/resume", data))[-1].event_type == "error"
+
+
+async def test_training_refund_follow_up_is_an_ordinary_message(api):
+    async def send(message):
+        stream = await events(
+            api, "consult/stream", {"thread_id": "training", "message": message}
+        )
+        assert stream[-1].event_type == "done"
+        data = stream[-1].payload
+        assert not data["case_profile"]["missing_critical_slots"]
+        assert data["case_profile"]["dispute_category"] == "教育培训合同纠纷"
+        assert data["citations"] and all(
+            c["validity_status"] == "现行有效" for c in data["citations"]
+        )
+        assert data["final_answer"] == "".join(
+            event.payload["text"]
+            for event in stream
+            if event.event_type == "answer_token"
+        )
+        return data["final_answer"]
+
+    first = await send(
+        "培训机构明明说66天还无法就业就退款，但现在不肯退，我该怎么起诉他"
+    )
+    for term in (
+        "商事仲裁",
+        "合同履行地",
+        "缴费",
+        "求职",
+        "12315",
+        "线上立案",
+        "诉状",
+        "？",
+    ):
+        assert term in first
+    second = await send(
+        "写进正式合同补充协议里了，学费一共16800元，刚才看了一下合同最后一条写的是凡因本合同引起的争议提交北京仲裁委员会仲裁"
+    )
+    assert "法院通常不予受理" in second and "向北京仲裁委员会申请仲裁" in second
+    assert "16800" in second and "66天" in second
+    snapshot = (await api.get("/api/threads/training/state")).json()
+    profile = snapshot["case_profile"]
+    assert not snapshot["interrupted"] and len(profile["confirmed_facts"]) == 2
+    assert profile["key_numbers"] == {
+        "tuition_fee": 16800,
+        "refund_days": 66,
+        "arbitration_institution": "北京仲裁委员会",
+    }
+
+
+TRAINING_START = "在培训机构合同上写有66天没就业就退款，但现在机构不愿意退了怎么办"
+TRAINING_EXCERPT = """第 五 条 培 训 流 程 及 就 业 保 障
+1. 培 训 考 核 通 过 后 进 入 项 目 实 训。
+2. 乙 方 在 就 业准 备 周 结 束 后 正 式 进 入 就 业推 荐 期。
+3. 乙 方 需 取 得 大 专 及 以 上 毕 业 证。
+4. 就 业推 荐 时 间累 计 超 过 66 个 工作 日（ 不含 就 业准 备 周）仍 未 就 业 则 全 额 退 还 学 费。
+Copyright © 成都蜗牛创想科技有限公司
+5. 若 乙 方 拒 绝接 受 offer 两 次及 以 上，则 视 为 放 弃 第 4 款 退 费 权 益。
+6. 自主 就 业 后 3 个 月 内 返 校。
+7. 试 用 期 被 辞 退 后 1 个 工作 日 内 联 系 甲 方，30 天 内 返 校。
+若 乙方 超 过 60 天 方 才返 校 ，甲 方 不 再 承 担 退 费 责 任。
+8. 乙 方 因 个 人 原 因 离 职 不 退 费。"""
+TRAINING_PROGRESS = "我已经结束就业准备周满70个工作日了，期间只推过1个外地低薪岗我没去，学费交了15800元，合同最后写争议由甲方所在地法院管辖"
+
+
+async def test_pdf_contract_deadlines_and_model_overwrite():
+    text = normalize_pasted_text(
+        "超\t过 66　个 工作\u00a0日（ 不 含 ）\n拒 绝 offer 两 次"
+    )
+    assert text == "超过66个工作日（不含）\n拒绝 offer 两次"
+    first = extract_offline(TRAINING_START, CaseProfile())
+    wrong = CaseProfile(
+        dispute_category=first.dispute_category,
+        key_numbers={"refund_days": 60, "refund_day_unit": "天"},
+        confirmed_facts=["60天未就业退款"],
+    )
+    profile = merge_profile(first, extract_offline(TRAINING_EXCERPT, first, wrong), {})
+    for extra in (
+        "若 乙方 超 过 60 天 方 才返 校，不 再 承 担 退 费 责 任",
+        "我进入就业推荐期满70个工作日",
+    ):
+        profile = merge_profile(profile, extract_offline(extra, profile, wrong), {})
+    assert profile.key_numbers == {
+        "refund_days": 66,
+        "refund_day_unit": "工作日",
+        "document_company": "成都蜗牛创想科技有限公司",
+        "report_workdays": 1,
+        "return_limit_days": 60,
+        "refusal_limit": 2,
+        "elapsed_workdays": 70,
+    }
+    assert "60天未就业退款" not in profile.confirmed_facts
+
+
+async def test_training_progress_changes_mode_and_preserves_contract():
+    graph = build_consult_graph()
+    first = await graph.ainvoke({"message": TRAINING_START}, config())
+    assert first["answer_mode"] == "action" and "线上立案" in first["final_answer"]
+    assert "写在合同里" not in first["final_answer"]
+    second = await graph.ainvoke({"message": TRAINING_EXCERPT}, config())
+    assert second["answer_mode"] == "clause"
+    answer = second["final_answer"]
+    for term in (
+        "累计超过66个工作日",
+        "拒收 offer",
+        "格式条款",
+        "成都蜗牛创想科技有限公司",
+        "民法典",
+    ):
+        assert term in answer
+    assert "线上立案" not in answer and "60天未就业" not in answer
+    assert "格式条款" in second["rewritten_query"]
+    assert any("条件成就" in q for q in second["additional_queries"])
+    third = await graph.ainvoke({"message": TRAINING_PROGRESS}, config())
+    assert third["answer_mode"] == "followup"
+    assert third["case_profile"].key_numbers["refund_days"] == 66
+    for term in ("70个工作日", "未达到2次", "15800元", "甲方所在地法院"):
+        assert term in third["final_answer"]
+    assert "线上立案" not in third["final_answer"]
+    assert len({c.chunk_id for c in third["citations"]}) == len(third["citations"])
+
+
+async def test_stream_preserves_workday_units_and_does_not_guess_court():
+    profile = extract_offline(TRAINING_EXCERPT, CaseProfile())
+    profile = merge_profile(profile, extract_offline(TRAINING_PROGRESS, profile), {})
+
+    async def stream():
+        yield AIMessageChunk(content="合同第4条以累计超过66")
+        yield AIMessageChunk(content="天为条件，评估后重算66日，超过60天返校另论。")
+        yield AIMessageChunk(content="1日内报备。可向某某区人民法院起诉。")
+        yield AIMessageChunk(content="请向成都蜗牛创想科技有限公司返还学费15800元。")
+        yield AIMessageChunk(content="成都蜗牛创想科技有限公司向你返还学费15800元。")
+        yield AIMessageChunk(
+            content="若管辖条款有效，向甲方所在地基层法院起诉[依据1]。"
+        )
+
+    answer = "".join(
+        [
+            chunk
+            async for chunk in verified_chunks(stream(), [citation()], profile=profile)
+        ]
+    )
+    assert "合同第五条第4款" in answer
+    assert answer.count("66个工作日") == 2
+    assert "60天返校" in answer and "1个工作日内报备" in answer
+    assert "某某区" not in answer and "甲方所在地法院" in answer
+    assert "判令被告向本人返还培训费人民币15800元" in answer
+    assert answer.count("15800元") == 1
+    assert "第五百八十五条" not in answer
+
+
+async def test_short_confirmation_and_arbitration_followup():
+    graph = build_consult_graph()
+    await graph.ainvoke({"message": TRAINING_START}, config())
+    updated = await graph.ainvoke({"message": "退款承诺写在合同里"}, config())
+    assert updated["answer_mode"] == "followup"
+    assert (
+        "举证" in updated["final_answer"] and "线上立案" not in updated["final_answer"]
+    )
+    updated = await graph.ainvoke({"message": "学费16800元，北京仲裁委"}, config())
+    assert "向北京仲裁委员会申请仲裁" in updated["final_answer"]
+    assert "16800元" in updated["final_answer"]
+
+
+async def test_stream_removes_answered_questions_and_repairs_only_bad_reference():
+    async def stream():
+        yield AIMessageChunk(content="核实合同第五条约定，参照《虚构法》第")
+        yield AIMessageChunk(content="九千条，保存起算通知。回应起算争议。\n")
+        yield AIMessageChunk(
+            content="退款承诺写在合同里还是只在宣传页？\n学费多少元？\n"
+        )
+        yield AIMessageChunk(content="合同有仲裁条款吗？\n有推荐岗位记录吗？\n")
+        yield AIMessageChunk(content="对照[依据1]。")
+
+    nested = citation().model_copy(
+        update={
+            "title": "《最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释》",
+            "article_no": "第十条",
+        }
+    )
+    topics = known_topics(
+        CaseProfile(key_numbers={"tuition_fee": 16800}),
+        [TRAINING_START, "约定提交北京仲裁委员会"],
+    )
+    answer = "".join(
+        [c async for c in verified_chunks(stream(), [nested], known=topics)]
+    )
+    assert "合同第五条" in answer and "保存起算通知" in answer
+    assert nested.title + "第十条" in answer
+    assert answer.count("？") == 1 and "有推荐岗位记录吗" in answer
+    assert "虚构" not in answer and "九千" not in answer
+
+
+async def test_current_low_confidence_cannot_borrow_historical_score():
+    search = AsyncMock(return_value=[citation()])
+    graph = build_consult_graph(search=search)
+    await graph.ainvoke({"message": TRAINING_START}, config())
+    search.return_value = [citation(0.01)]
+    second = await graph.ainvoke({"message": TRAINING_EXCERPT}, config())
+    assert second["decision"] == "refuse" and second["top_score"] == 0.01
+
+
+async def test_live_mode_uses_new_issues_and_revalidates_prior_sources(monkeypatch):
+    requests = []
+    drafts = iter(
+        [
+            "先核对服务约定[依据1]。\n退款承诺写在合同里吗？\n实付学费多少元？",
+            "核对正式推荐期的通知。格式条款能否排除退费权，见[依据1]。\n你拒收的两次offer是否匹配？\n何时进入推荐期？",
+            "如果计时有效，已过约定期限[依据1]。\n你实付学费是多少？\n合同有仲裁条款吗？",
+        ]
+    )
+
+    async def intercept(self, request):
+        body = json.loads(request.content)
+        requests.append(body)
+        if body.get("stream"):
+            delta = {"role": "assistant", "content": next(drafts)}
+            chunk = {"model": body["model"], "choices": [{"index": 0, "delta": delta}]}
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                content=f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n",
+            )
+        message = {
+            "role": "assistant",
+            "content": json.dumps(
+                {
+                    "dispute_category": "教育培训合同纠纷",
+                    "key_numbers": {"refund_days": 60},
+                }
+            ),
+        }
+        return httpx.Response(
+            200,
+            json={
+                "model": body["model"],
+                "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", intercept)
+    source = next(c for c in load_jsonl() if c.article_no == "第四百九十七条")
+    current = LegalCitation.model_validate({**source.record(), "rerank_score": 0.9})
+    search = AsyncMock(return_value=[citation()])
+    refresh = AsyncMock(return_value=[])
+    graph = build_consult_graph(
+        settings=Settings(mock_external_services=False, dashscope_api_key="unit-test"),
+        search=search,
+        refresh_sources=refresh,
+    )
+    first = await graph.ainvoke({"message": TRAINING_START}, config())
+    assert (
+        "合同里吗" not in first["final_answer"] and "实付学费" in first["final_answer"]
+    )
+    search.return_value = [current]
+    second = await graph.ainvoke({"message": TRAINING_EXCERPT}, config())
+    refresh.assert_awaited_once_with(first["citations"])
+    assert second["citations"] == [current]
+    assert "超过66个工作日" in requests[2]["messages"][-1]["content"]
+    assert (
+        "拒收的两次" not in second["final_answer"]
+        and "何时进入" in second["final_answer"]
+    )
+    third = await graph.ainvoke({"message": TRAINING_PROGRESS}, config())
+    assert "？" not in third["final_answer"]
+    assert third["case_profile"].key_numbers["refund_days"] == 66
+    assert all("线上立案" not in r["final_answer"] for r in (second, third))
+    assert all("第五条" not in call.args[0] for call in search.await_args_list)
+
+
+async def test_change_to_renovation_drops_previous_labor_facts():
+    graph = build_consult_graph()
+    await graph.ainvoke({"message": "工龄3年，月薪8000，被辞退怎么维权？"}, config())
+    result = await graph.ainvoke(
+        {"message": "装修公司拖延工期两个月还临时加价，不交钱就停工，我该怎么维权索赔"},
+        config(),
+    )
+    profile = result["case_profile"]
+    assert profile.dispute_category == "装饰装修合同纠纷"
+    assert (
+        "work_months" not in profile.key_numbers and len(profile.confirmed_facts) == 1
+    )
+    assert not result.get("__interrupt__") and not result["tool_results"]
+    assert "复工" in result["final_answer"] and "违约金" in result["final_answer"]
+
+
+@pytest.mark.parametrize(
+    ("message", "category"),
+    [
+        ("考证班说包就业，找不到工作不退款怎么起诉", "教育培训合同纠纷"),
+        ("预付健身卡商家退款违约，我该怎么维权", "消费者权益纠纷"),
+        ("委托中介找工作，收了服务费却没安排上班，怎么起诉", "委托合同纠纷"),
+        ("公司不支付劳务承揽报酬怎么维权", "承揽合同纠纷"),
+        ("网购假货怎么索赔", "消费者权益纠纷"),
+        ("买卖合同没按时交货怎么办", "买卖合同纠纷"),
+        ("肖像权侵权如何起诉", "侵权责任纠纷"),
+        ("我是培训机构员工，遭辞退怎么申请仲裁", "劳动争议"),
+        ("房东不退押金，起诉需要什么证据", "房屋租赁"),
+        ("借款逾期怎么立案讨回本息", "民间借贷"),
+        ("公司开除我，我要准备什么证据索赔", "劳动争议"),
+        ("劳动合同法如何规定违法解除赔偿金计算标准", "劳动争议"),
+        ("劳动合同法允许公司单方调岗降薪吗", "劳动争议"),
+    ],
+)
+async def test_direct_answer_boundary(message, category):
+    search = AsyncMock(return_value=[citation()])
+    graph = build_consult_graph(search=search)
+    result = await graph.ainvoke({"message": message}, config())
+    assert result["case_profile"].dispute_category == category
+    assert not result["case_profile"].missing_critical_slots
+    assert result["decision"] == "generate" and not result["tool_results"]
+
+
+@pytest.mark.parametrize(
+    ("question", "slot"),
+    [
+        ("公司辞退我合法吗", "termination_reason"),
+        ("房东可以扣押金吗", "disputed_clause"),
+        ("我出借的钱能否要求提前还款", "due_date"),
+    ],
+)
+async def test_only_decisive_fact_is_requested(question, slot):
+    graph = build_consult_graph(search=AsyncMock(return_value=[citation()]))
+    result = await graph.ainvoke({"message": question}, config())
+    assert result["__interrupt__"][0].value["missing_slots"] == [slot]
+    reply = {
+        "termination_reason": "公司说绩效不合格",
+        "disputed_clause": "只扣实际损失",
+        "due_date": "下周三",
+    }[slot]
+    resumed = await graph.ainvoke(Command(resume=reply), config())
+    assert resumed["case_profile"].key_numbers[slot] == reply
+    assert resumed["decision"] == "generate" and not resumed["tool_results"]
+
+
+async def test_mixed_action_and_calculation_requires_only_salary():
+    graph = build_consult_graph()
+    result = await graph.ainvoke(
+        {"message": "我工作两年被辞退，怎么维权，还能拿多少经济补偿？"}, config()
+    )
+    assert result["__interrupt__"][0].value["missing_slots"] == ["avg_monthly_salary"]
+    prediction = CaseProfile(
+        dispute_category="劳动争议",
+        key_numbers={"has_written_contract": False, "avg_monthly_salary": 0},
+    )
+    profile = extract_offline("我工作两年被辞退", CaseProfile(), prediction)
+    assert profile.key_numbers == {"work_months": 24}
+
+
+async def test_unexplained_dismissal_only_missing_salary():
+    graph = build_consult_graph()
+    first = await graph.ainvoke(
+        {"message": "我在公司工作两年半被无故辞退，能拿多少赔偿？"}, config()
+    )
+    assert first["__interrupt__"][0].value["missing_slots"] == ["avg_monthly_salary"]
+    result = await graph.ainvoke(Command(resume="8000"), config())
+    assert result["case_profile"].key_numbers["work_months"] == 30
+    tool = result["tool_results"][0]
+    assert tool["mode"] == "2N" and tool["total_amount"] == 48000 and tool["estimate"]
+    assert "若违法解除成立" in result["final_answer"]
+
+
+async def test_civil_case_overrides_incorrect_model_and_checks_streamed_citations():
+    prediction = CaseProfile(
+        dispute_category="民间借贷", user_role="借款人", key_numbers={"borrow_days": 66}
+    )
+    profile = extract_offline("培训班承诺66天未就业退款", CaseProfile(), prediction)
+    assert profile.dispute_category == "教育培训合同纠纷"
+    assert profile.key_numbers == {"refund_days": 66} and not profile.user_role
+
+    async def stream():
+        for text in (
+            "保存《仲裁申请书》。",
+            "约定违约金[依",
+            "据1]。\n",
+            "依据《虚构法》第",
+            "五百八十五条。[依据99]",
+        ):
+            yield AIMessageChunk(content=text)
+
+    answer = "".join([part async for part in verified_chunks(stream(), [citation()])])
+    assert "仲裁申请书" in answer and "《中华人民共和国民法典》第五百八十五条" in answer
+    assert "虚构" not in answer and "依据99" not in answer
+
+
+async def test_action_references_require_current_matching_source():
+    async def evidence():
+        yield AIMessageChunk(content="核对是否投递5次，参加至少")
+        yield AIMessageChunk(content="3次面试。")
+
+    text = "".join(
+        [
+            part
+            async for part in verified_chunks(
+                evidence(), [], evidence_facts="约定投递5次"
+            )
+        ]
+    )
+    assert "5次" in text and "3次" not in text
+    source = next(c for c in load_jsonl() if c.article_no == "第五百七十七条")
+    law = LegalCitation.model_validate(source.record())
+    obsolete = law.model_copy(update={"validity_status": "已废止"})
+    assert not action_basis("装饰装修合同纠纷", [obsolete, citation()])
+    result = action_basis("装饰装修合同纠纷", [law])
+    assert law.article_no in result and "继续履行" in result
+    assert not action_basis("教育培训合同纠纷", [law])
 
 
 async def test_contract_upload_stance_resume_and_report(api):

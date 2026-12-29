@@ -7,10 +7,13 @@ from backend.schemas.protocol import LegalCitation
 
 _NUMERAL = r"[零〇一二三四五六七八九十百千万\d]+"
 _ARTICLE = rf"第{_NUMERAL}条(?:之{_NUMERAL})?|指导案例{_NUMERAL}号"
+BOOK_TITLE = r"(?:[^《》\n]|《[^《》\n]+》)+"
 _REFERENCE = re.compile(
-    rf"《(?P<title>[^》]+)》|(?P<internal>本合同|本协议|本约定|合同|协议)?(?P<number>{_ARTICLE})"
+    rf"《(?P<title>{BOOK_TITLE})》|(?P<internal>本合同|本协议|本约定|合同|协议)?(?P<number>{_ARTICLE})"
 )
 _SHORT_TITLES = {
+    "消保法": "消费者权益保护法",
+    "消法": "消费者权益保护法",
     "最高人民法院关于审理劳动争议案件适用法律问题的解释(一)": "劳动争议司法解释(一)",
     "最高人民法院关于审理劳动争议案件适用法律问题的解释(二)": "劳动争议司法解释(二)",
     "最高人民法院关于审理民间借贷案件适用法律若干问题的规定": "民间借贷司法解释",
@@ -54,7 +57,11 @@ def supported_references(
     heading = re.match(_ARTICLE, text)
     if original and heading and _number(original.group()) == _number(heading.group()):
         text = text[heading.end() :]
-    pairs = {(_title(c.title), _number(c.article_no)) for c in sources}
+    pairs = {
+        (_title(c.title), _number(c.article_no))
+        for c in sources
+        if c.validity_status == "现行有效"
+    }
     titles = {name for name, _ in pairs}
     active = ""
     end = 0
@@ -64,7 +71,21 @@ def supported_references(
         if name := match["title"]:
             active = _title(name)
             if active not in titles:
-                if not name.endswith(("清单", "确认单", "确认书", "合同", "协议")):
+                if not name.endswith(
+                    (
+                        "清单",
+                        "确认单",
+                        "确认书",
+                        "合同",
+                        "协议",
+                        "起诉状",
+                        "申请书",
+                        "催告函",
+                        "通知书",
+                        "收据",
+                        "证据目录",
+                    )
+                ):
                     return False
                 active = ""
             continue
