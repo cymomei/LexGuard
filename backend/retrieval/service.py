@@ -2,23 +2,27 @@
 
 import asyncio
 import json
+import logging
 import re
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic
 
+import httpx
 from langchain_core.exceptions import OutputParserException
+from openai import APIError
 from pydantic import BaseModel, Field, ValidationError
 from rank_bm25 import BM25Okapi
 
-from backend.core.bailian import BailianClient, RerankResult
+from backend.core.bailian import BailianClient, RerankResult, transient_failure
 from backend.core.clients import StorageClients
 from backend.core.config import get_settings
 from backend.ingestion.loader import SEED_PATH, load_jsonl
 from backend.prompts.templates import HYDE_PROMPT
 from backend.schemas.protocol import LegalCitation
 
+logger = logging.getLogger(__name__)
 OUTPUT_FIELDS = [
     field for field in LegalCitation.model_fields if field != "rerank_score"
 ]
@@ -144,8 +148,25 @@ class RetrievalService:
     async def _dense(
         self, models: BailianClient, query: str, expression: str, limit: int
     ) -> tuple[list[list[str]], str]:
-        rewritten = await _rewrite(query, models)
-        vectors = await models.embeddings.aembed_documents([query, rewritten.hyde_text])
+        timeout = min(self.storage.settings.dashscope_timeout_seconds, 20)
+        try:
+            async with asyncio.timeout(timeout):
+                rewritten = await _rewrite(query, models)
+        except (APIError, httpx.HTTPError, TimeoutError) as exc:
+            if not transient_failure(exc):
+                raise
+            logger.warning("HyDE 暂不可用，使用原查询 (%s)", type(exc).__name__)
+            rewritten = HydeQuery(rewritten_query=query, hyde_text=query)
+        try:
+            async with asyncio.timeout(timeout):
+                vectors = await models.embeddings.aembed_documents(
+                    list(dict.fromkeys([query, rewritten.hyde_text]))
+                )
+        except (APIError, httpx.HTTPError, TimeoutError) as exc:
+            if not transient_failure(exc):
+                raise
+            logger.warning("向量化暂不可用，保留 BM25 召回 (%s)", type(exc).__name__)
+            return [], rewritten.rewritten_query
         results = await self.storage.milvus.search(
             collection_name=self.collection,
             data=vectors,
@@ -155,9 +176,16 @@ class RetrievalService:
             consistency_level="Strong",
             search_params={"metric_type": "COSINE", "params": {"ef": max(limit, 64)}},
         )
-        return [
-            [hit["id"] for hit in hits] for hits in results
-        ], rewritten.rewritten_query
+        rankings = []
+        for hits in results:
+            ids = []
+            for hit in hits:
+                key = hit.get("chunk_id") or hit.get("id")
+                if not isinstance(key, str) or not key:
+                    raise ValueError("Milvus 返回的知识主键无效")
+                ids.append(key)
+            rankings.append(ids)
+        return rankings, rewritten.rewritten_query
 
     async def search(
         self,
@@ -221,7 +249,18 @@ class RetrievalService:
                 and lookup[key].doc_type in types
                 and (not only_effective or lookup[key].validity_status == "现行有效")
             ]
-            ranked = await bailian_rerank(models, query, candidates, top_k)
+            try:
+                async with asyncio.timeout(min(config.dashscope_timeout_seconds, 20)):
+                    ranked = await bailian_rerank(models, query, candidates, top_k)
+            except (httpx.HTTPError, TimeoutError) as exc:
+                if not transient_failure(exc):
+                    raise
+                # 保留 RRF 顺序，禁止把融合分数冒充精排置信度。
+                logger.warning("精排暂不可用，保留融合顺序 (%s)", type(exc).__name__)
+                return [
+                    c.model_copy(update={"rerank_score": 0.0})
+                    for c in candidates[:top_k]
+                ]
             return [
                 candidates[hit.index].model_copy(
                     update={"rerank_score": hit.relevance_score}

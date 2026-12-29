@@ -2,21 +2,25 @@
 
 import asyncio
 import json
+import logging
 import re
 from collections import Counter
 from collections.abc import Awaitable, Callable
 from itertools import batched
-from typing import TypedDict
+from typing import Literal, TypedDict
 
+import httpx
 from langchain_core.exceptions import OutputParserException
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
+from openai import APIError
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.agents.checkpointer import memory_saver
+from backend.agents.citation_check import supported_references
 from backend.agents.tracing import emit, traced
-from backend.core.bailian import BailianClient
+from backend.core.bailian import BailianClient, transient_failure
 from backend.core.config import Settings, get_settings
 from backend.parsers.contract_parser import ARTICLE, ContractClause
 from backend.prompts.templates import (
@@ -30,6 +34,7 @@ from backend.schemas.protocol import ClauseRiskItem, LegalCitation
 
 LEVELS = ("high", "medium", "low", "pass")
 STANCE = {"party_a": "甲方", "party_b": "乙方"}
+logger = logging.getLogger(__name__)
 
 
 class ContractState(TypedDict, total=False):
@@ -46,7 +51,7 @@ class ContractState(TypedDict, total=False):
     review_stance: str
     raw_clauses: list[dict]
     substantive_clauses: list[dict]
-    drafts: list[tuple[ClauseRiskItem, list[LegalCitation]]]
+    drafts: list[tuple[ClauseRiskItem | None, list[LegalCitation]]]
     risk_items: list[ClauseRiskItem]
     regenerated_count: int
     risk_counts: dict[str, int]
@@ -63,6 +68,20 @@ class Parties(BaseModel):
 
 class Triage(BaseModel):
     boilerplate_ids: list[str] = Field(default_factory=list)
+
+
+class ReviewDraft(BaseModel):
+    risk_level: Literal["high", "medium", "low", "pass"]
+    stance_impact: str = Field(min_length=1)
+    suggested_revision: str = Field(min_length=1)
+    cited_chunk_ids: list[str]
+
+
+class UnknownCitation(ValueError):
+    """草稿包含候选集以外的引用，交给局部重生成处理。"""
+
+
+DRAFT_ERRORS = (UnknownCitation, ValidationError, OutputParserException)
 
 
 class Verification(BaseModel):
@@ -216,6 +235,53 @@ def _offline_review(
     )
 
 
+def _clause_input(state: ContractState, clause: dict) -> dict:
+    text = clause["original_text"]
+    context = {"待审原文": text}
+    if "试用" in text:
+        context["关联期限约定"] = "\n".join(
+            row["original_text"]
+            for row in state.get("raw_clauses", [])
+            if row["clause_id"] != clause["clause_id"]
+            and re.search(r"期限|合同期|起至|固定期", row["original_text"])
+        )[:1200]
+    return context
+
+
+def _cards(citations: list[LegalCitation]) -> str:
+    return json.dumps(
+        [
+            c.model_dump(include={"chunk_id", "title", "article_no", "content"})
+            for c in citations
+        ],
+        ensure_ascii=False,
+    )
+
+
+async def _structured[T: BaseModel](
+    models: BailianClient, schema: type[T], prompt: str
+) -> T:
+    # 限时从实际获准发起请求算起，避免等待并发名额耗尽请求预算。
+    model = models.reasoning_llm.with_structured_output(schema, method="json_schema")
+
+    async def invoke():
+        async with models.llm_semaphore:
+            async with asyncio.timeout(
+                min(35, models.settings.dashscope_timeout_seconds)
+            ):
+                return await model.ainvoke(prompt, temperature=0)
+
+    try:
+        return await invoke()
+    except (TimeoutError, APIError, httpx.HTTPError) as exc:
+        if not transient_failure(exc):
+            raise
+        logger.warning(
+            "%s 暂不可用，重新排队一次 (%s)", schema.__name__, type(exc).__name__
+        )
+        return await invoke()
+
+
 async def review_clause(
     state: ContractState,
     clause: dict,
@@ -225,18 +291,27 @@ async def review_clause(
 ) -> ClauseRiskItem:
     if models.settings.mock_external_services:
         return _offline_review(state, clause, citations)
+    sources = {c.chunk_id: c for c in citations if c.validity_status == "现行有效"}
     prompt = CONTRACT_REVIEW_PROMPT.format(
         contract_type=state["contract_type"],
         party_a_name=state["party_a_name"],
         party_b_name=state["party_b_name"],
-        stance=state["review_stance"],
-        clause=json.dumps(clause, ensure_ascii=False),
-        citations=json.dumps([c.model_dump() for c in citations], ensure_ascii=False),
+        stance=STANCE[state["review_stance"]],
+        clause=json.dumps(_clause_input(state, clause), ensure_ascii=False),
+        citations=_cards(list(sources.values())),
         feedback=feedback,
     )
-    return await models.reasoning_llm.with_structured_output(
-        ClauseRiskItem, method="json_schema"
-    ).ainvoke(prompt)
+    draft = await _structured(models, ReviewDraft, prompt)
+    ids = dict.fromkeys(draft.cited_chunk_ids)
+    if not ids.keys() <= sources.keys():
+        raise UnknownCitation("引用 ID 不在本条召回结果中")
+    return ClauseRiskItem(
+        **clause,
+        risk_level=draft.risk_level,
+        stance_impact=draft.stance_impact,
+        suggested_revision=draft.suggested_revision,
+        citations=[sources[key] for key in ids],
+    )
 
 
 def _match_sources(
@@ -260,19 +335,10 @@ def _match_sources(
         matched.append(actual)
     if item.risk_level in {"high", "medium"} and not matched:
         return None
-    # 同时检查自由文本，防止模型在正确卡片之外又添加未召回的法规编号。
-    narrative = item.stance_impact + "\n" + item.suggested_revision
-    for title, number in re.findall(
-        r"(《[^》]+》)?\s*(第[零一二三四五六七八九十百千万\d]+条|指导案例\d+号)",
-        narrative,
-    ):
-        if not any(
-            c.article_no == number and (not title or c.title == title) for c in matched
-        ):
-            return None
-    if any(
-        title not in {c.title for c in matched}
-        for title in re.findall("《[^》]+》", narrative)
+    if not supported_references(item.stance_impact, matched):
+        return None
+    if not supported_references(
+        item.suggested_revision, matched, original_text=item.original_text
     ):
         return None
     return matched
@@ -290,37 +356,59 @@ def _fallback(clause: dict) -> ClauseRiskItem:
 async def _verify(
     state: ContractState,
     clause: dict,
-    item: ClauseRiskItem,
+    item: ClauseRiskItem | None,
     candidates: list[LegalCitation],
     models: BailianClient,
 ) -> tuple[ClauseRiskItem, int]:
-    feedback = "引用未通过核验。仅允许直接复制当前候选卡片及准确条号，依据不足请给出一般商业建议。"
+    feedback = "仅返回本条候选中的准确 chunk_id，不要在分析和建议中引入法规名称或条号。"
     for attempt in range(2):
         try:
             if attempt:
                 item = await review_clause(state, clause, candidates, models, feedback)
+            if item is None:
+                continue
             item = item.model_copy(update={**clause, "citation_verified": False})
             matched = _match_sources(item, candidates)
             if matched is None:
+                logger.warning(
+                    "条款 %s 引用匹配失败，轮次 %d", clause["clause_id"], attempt + 1
+                )
                 continue
             if matched and not models.settings.mock_external_services:
                 prompt = REFLECTION_PROMPT.format(
-                    risk_item=item.model_dump_json(),
-                    citations=json.dumps(
-                        [c.model_dump() for c in candidates], ensure_ascii=False
+                    risk_item=json.dumps(
+                        {
+                            **_clause_input(state, clause),
+                            **item.model_dump(
+                                include={
+                                    "risk_level",
+                                    "stance_impact",
+                                    "suggested_revision",
+                                }
+                            ),
+                        },
+                        ensure_ascii=False,
                     ),
+                    citations=_cards(matched),
                 )
-                verdict = await models.reasoning_llm.with_structured_output(
-                    Verification, method="json_schema"
-                ).ainvoke(prompt)
+                verdict = await _structured(models, Verification, prompt)
                 if not verdict.citation_verified or verdict.errors:
+                    logger.warning(
+                        "条款 %s 引文复核未通过，轮次 %d",
+                        clause["clause_id"],
+                        attempt + 1,
+                    )
                     feedback = verdict.feedback or "；".join(verdict.errors) or feedback
                     continue
             return item.model_copy(
                 update={"citations": matched, "citation_verified": bool(matched)}
             ), attempt
-        except (ValidationError, OutputParserException):
-            feedback = "请返回严格符合批注协议的 JSON，并逐字使用本条召回依据。"
+        except DRAFT_ERRORS as exc:
+            logger.warning(
+                "条款 %s 核验输出异常 (%s)", clause["clause_id"], type(exc).__name__
+            )
+            feedback = "请返回符合协议的 JSON，仅选择提供的 chunk_id。"
+    logger.warning("条款 %s 二次核验失败，转人工复核", clause["clause_id"])
     return _fallback(clause), 1
 
 
@@ -364,10 +452,20 @@ def build_contract_graph(
                     Parties, method="json_schema"
                 )
                 try:
-                    parties = await model.ainvoke(
-                        PARTIES_PROMPT.format(text=text[:6000])
-                    )
+                    async with asyncio.timeout(
+                        min(config.dashscope_timeout_seconds, 20)
+                    ):
+                        parties = await model.ainvoke(
+                            PARTIES_PROMPT.format(text=text[:6000])
+                        )
                 except (ValidationError, OutputParserException):
+                    parties = _offline_parties(text)
+                except (APIError, httpx.HTTPError, TimeoutError) as exc:
+                    if not transient_failure(exc):
+                        raise
+                    logger.warning(
+                        "主体识别暂不可用，使用本地识别 (%s)", type(exc).__name__
+                    )
                     parties = _offline_parties(text)
         return {**parties.model_dump(), "raw_clauses": clauses}
 
@@ -403,8 +501,18 @@ def build_contract_graph(
                         clauses=json.dumps(batch, ensure_ascii=False)
                     )
                     try:
-                        result = await triage.ainvoke(prompt)
+                        async with asyncio.timeout(
+                            min(config.dashscope_timeout_seconds, 20)
+                        ):
+                            result = await triage.ainvoke(prompt)
                     except (ValidationError, OutputParserException):
+                        continue
+                    except (APIError, httpx.HTTPError, TimeoutError) as exc:
+                        if not transient_failure(exc):
+                            raise
+                        logger.warning(
+                            "初筛暂不可用，本批全部送审 (%s)", type(exc).__name__
+                        )
                         continue
                     excluded.update(
                         c["clause_id"]
@@ -429,11 +537,33 @@ def build_contract_graph(
                     config.mock_external_services,
                 )
                 rows = await retrieve(query, only_effective=True)
-                candidates = [c for c in rows if c.validity_status == "现行有效"]
+                text = clause["original_text"]
+                if (
+                    not config.mock_external_services
+                    and "违约金" in text
+                    and re.search(r"工资|报酬|薪资", text)
+                    and re.search(r"没收|扣|不发|不付", text)
+                ):
+                    # 同一条款的违约责任常挤掉工资支付依据，分开检索再按主键合并。
+                    wages = await retrieve(
+                        "劳动法 工资支付 不得克扣或者无故拖欠劳动者工资 及时足额支付劳动报酬",
+                        only_effective=True,
+                    )
+                    rows = [*rows, *wages[:3]]
+                candidates = list(
+                    {
+                        c.chunk_id: c for c in rows if c.validity_status == "现行有效"
+                    }.values()
+                )
                 try:
                     item = await review_clause(state, clause, candidates, models)
-                except (ValidationError, OutputParserException):
-                    item = _fallback(clause).model_copy(update={"risk_level": "medium"})
+                except DRAFT_ERRORS as exc:
+                    logger.warning(
+                        "条款 %s 初审输出异常 (%s)",
+                        clause["clause_id"],
+                        type(exc).__name__,
+                    )
+                    item = None
                 return item, candidates
 
             return {"drafts": await _parallel(state["substantive_clauses"], worker)}

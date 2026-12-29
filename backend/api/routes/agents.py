@@ -34,6 +34,31 @@ router = APIRouter(prefix="/api")
 logger = logging.getLogger(__name__)
 
 
+class SessionConflict(ValueError):
+    """仅使用可直接展示给用户的固定会话状态提示。"""
+
+
+def _safe_exception(
+    exc: BaseException, seen: frozenset[int] = frozenset()
+) -> BaseException:
+    """保留异常组中各个任务的完整调用栈，避免 SDK 异常原文泄露请求内容。"""
+    if id(exc) in seen:
+        return RuntimeError(type(exc).__name__)
+    seen = seen | {id(exc)}
+    if isinstance(exc, BaseExceptionGroup):
+        safe = BaseExceptionGroup(
+            "并发任务异常", [_safe_exception(e, seen) for e in exc.exceptions]
+        )
+    else:
+        status = getattr(exc, "status_code", None)
+        detail = f" HTTP {status}" if isinstance(status, int) else ""
+        safe = RuntimeError(type(exc).__name__ + detail)
+    cause = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
+    if cause is not None and cause is not exc:
+        safe.__cause__ = _safe_exception(cause, seen)
+    return safe.with_traceback(exc.__traceback__)
+
+
 class AgentGateway:
     def __init__(self, storage, retrieval, saver):
         self.storage = storage
@@ -83,13 +108,13 @@ class AgentGateway:
             current = await graph.aget_state(config)
             pending = current.interrupts
             if contract_id and current.values.get("task_id") != contract_id:
-                raise ValueError("未找到对应合同")
+                raise SessionConflict("未找到对应合同，请核对会话与合同编号。")
             if isinstance(data, Command):
                 if not pending or (interrupt_id and pending[0].id != interrupt_id):
-                    raise ValueError("该断点已失效，请刷新会话状态")
+                    raise SessionConflict("该断点已失效，请刷新会话状态。")
             elif task == "consult":
                 if pending:
-                    raise ValueError("请先恢复当前追问")
+                    raise SessionConflict("请先恢复当前追问。")
             elif pending:
                 if not stance:
                     yield _interruption(current)
@@ -97,17 +122,20 @@ class AgentGateway:
                 data = Command(resume=stance)
             elif current.values.get("summary_markdown"):
                 if stance and stance != current.values["review_stance"]:
-                    raise ValueError("合同已按其他立场完成审查")
+                    raise SessionConflict("合同已按其他立场完成审查。")
                 yield _done(task, thread_id, current.values)
                 return
             elif not current.values:
-                raise ValueError("请先上传合同")
-            elif stance:
-                if current.next != ("confirm_stance_hitl",):
-                    raise ValueError("审查已开始，请沿用已选立场")
+                raise SessionConflict("请先上传合同。")
+            elif not current.next:
+                raise SessionConflict("当前会话缺少可恢复的审查断点，请重新上传合同。")
+            elif stance and current.next == ("confirm_stance_hitl",):
                 await graph.aupdate_state(
                     config, {"party_stance": stance}, as_node="parse_and_detect_parties"
                 )
+            elif stance and stance != current.values.get("review_stance"):
+                raise SessionConflict("审查已开始，请沿用已选立场。")
+            # 已选立场且后续节点中途失败时，以 None 从最新完成的检查点继续。
 
             stream = graph.astream(data, config, stream_mode="custom")
             async with aclosing(stream):
@@ -166,11 +194,16 @@ def _stream(events: AsyncIterator[SSETraceEvent]) -> EventSourceResponse:
             async with aclosing(events):
                 async for event in events:
                     yield {"event": event.event_type, "data": event.model_dump_json()}
-        except Exception as exc:  # noqa: BLE001 -- 流已开始，仅向客户端返回脱敏错误
-            logger.warning("智能体流中断 (%s)", type(exc).__name__)
+        except Exception as exc:
+            if isinstance(exc, SessionConflict):
+                message = str(exc)
+                logger.info("会话状态冲突：%s", message)
+            else:
+                logger.exception("智能体流中断", exc_info=_safe_exception(exc))
+                message = "本次请求未完成，请刷新会话状态后重试。"
             event = SSETraceEvent(
                 event_type="error",
-                payload={"message": "本次请求未完成，请刷新会话状态后重试。"},
+                payload={"message": message},
             )
             yield {"event": "error", "data": event.model_dump_json()}
 

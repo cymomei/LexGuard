@@ -138,8 +138,7 @@ async def search_legal_knowledge(
     top_k: int = 5,
     doc_types: list[str] | None = None,
     only_effective: bool = True,
-) -> list[LegalCitation]:
-    ...
+) -> list[LegalCitation]: ...
 ```
 
 **执行流水线与数学模型：**
@@ -160,13 +159,13 @@ async def search_legal_knowledge(
 ```python
 class ConsultState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
-    case_profile: CaseProfile          # 结构化案情工作记忆（独立于消息历史，防长对话遗忘）
-    rewritten_query: str               # 标准化法律检索词
-    hyde_text: str                     # HyDE 假设法条文本
-    citations: list[LegalCitation]     # 当前轮次精排后的法条与案例依据
-    top_score: float                   # 最高精排置信度分数
-    retry_count: int                   # Corrective RAG 自纠错重试计数（上限 1 次）
-    final_answer: str                  # 最终生成的结构化法律意见
+    case_profile: CaseProfile  # 结构化案情工作记忆（独立于消息历史，防长对话遗忘）
+    rewritten_query: str  # 标准化法律检索词
+    hyde_text: str  # HyDE 假设法条文本
+    citations: list[LegalCitation]  # 当前轮次精排后的法条与案例依据
+    top_score: float  # 最高精排置信度分数
+    retry_count: int  # Corrective RAG 自纠错重试计数（上限 1 次）
+    final_answer: str  # 最终生成的结构化法律意见
 ```
 
 #### 状态图节点流转逻辑
@@ -204,14 +203,14 @@ class ConsultState(TypedDict):
 class ContractState(TypedDict):
     task_id: str
     minio_url: str
-    contract_type: str                 # 识别出的合同类型（如：全日制劳动合同 / 房屋租赁合同）
-    party_a_name: str                  # 识别出的甲方名称/角色
-    party_b_name: str                  # 识别出的乙方名称/角色
-    review_stance: Literal["party_a", "party_b", "neutral", ""] # 用户确认的审查立场
-    raw_clauses: list[dict]            # 按“第X条”切分出的原始条款数组
-    substantive_clauses: list[dict]    # 剔除纯格式条款后的核心权利义务条款
-    risk_items: list[ClauseRiskItem]   # 经审查与 Reflection 校验后的风险批注结果
-    summary_markdown: str              # 整体合规评分与核心风险综述
+    contract_type: str  # 识别出的合同类型（如：全日制劳动合同 / 房屋租赁合同）
+    party_a_name: str  # 识别出的甲方名称/角色
+    party_b_name: str  # 识别出的乙方名称/角色
+    review_stance: Literal["party_a", "party_b", "neutral", ""]  # 用户确认的审查立场
+    raw_clauses: list[dict]  # 按“第X条”切分出的原始条款数组
+    substantive_clauses: list[dict]  # 剔除纯格式条款后的核心权利义务条款
+    risk_items: list[ClauseRiskItem]  # 经审查与 Reflection 校验后的风险批注结果
+    summary_markdown: str  # 整体合规评分与核心风险综述
 ```
 
 #### 状态图节点流转与多智能体协作
@@ -255,6 +254,7 @@ from pydantic import BaseModel, Field
 
 class LegalCitation(BaseModel):
     """检索与重排后统一返回的法条/指导案例卡片"""
+
     chunk_id: str
     doc_type: Literal["statute", "guiding_case"]
     title: str
@@ -268,6 +268,7 @@ class LegalCitation(BaseModel):
 
 class CaseProfile(BaseModel):
     """咨询智能体维护的结构化案情工作记忆"""
+
     dispute_category: str = ""
     user_role: str = ""
     confirmed_facts: list[str] = Field(default_factory=list)
@@ -277,6 +278,7 @@ class CaseProfile(BaseModel):
 
 class ClauseRiskItem(BaseModel):
     """合同审查输出的单个条款风险批注"""
+
     clause_id: str
     clause_title: str
     original_text: str
@@ -289,15 +291,16 @@ class ClauseRiskItem(BaseModel):
 
 class SSETraceEvent(BaseModel):
     """推送给前端主视图与右侧白盒追踪面板的统一 SSE 事件协议"""
+
     event_type: Literal[
-        "node_start",      # 节点开始执行
-        "node_end",        # 节点执行完毕（含耗时 ms 与关键摘要）
+        "node_start",  # 节点开始执行
+        "node_end",  # 节点执行完毕（含耗时 ms 与关键摘要）
         "hitl_interrupt",  # 触发要素追问或甲乙方立场确认中断
-        "answer_token",    # 咨询回复流式文本增量
-        "citations",       # 本轮命中的法条与指导案例列表（带重排分）
-        "clause_risk",     # 合同审查完成单条校验后即时流式推出的风险卡片
-        "done",            # 本轮图执行结束
-        "error",           # 异常兜底提示
+        "answer_token",  # 咨询回复流式文本增量
+        "citations",  # 本轮命中的法条与指导案例列表（带重排分）
+        "clause_risk",  # 合同审查完成单条校验后即时流式推出的风险卡片
+        "done",  # 本轮图执行结束
+        "error",  # 异常兜底提示
     ]
     node_name: str = ""
     duration_ms: int | None = None

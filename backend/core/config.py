@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,10 +25,19 @@ class Settings(BaseSettings):
     health_timeout_seconds: float = Field(default=3, gt=0, allow_inf_nan=False)
 
     dashscope_api_key: SecretStr = SecretStr("")
-    dashscope_base_url: str = "https://dashscope.aliyuncs.com/compatible-api/v1"
-    dashscope_timeout_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
-    fast_llm: Literal["qwen-flash"] = "qwen-flash"
-    reasoning_llm: Literal["qwen-plus"] = "qwen-plus"
+    dashscope_base_url: str = Field(
+        default="https://dashscope.aliyuncs.com/compatible-api/v1",
+        validation_alias=AliasChoices("dashscope_base_url", "bailian_compat_base_url"),
+    )
+    dashscope_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
+    fast_llm: Literal["qwen-flash"] = Field(
+        default="qwen-flash",
+        validation_alias=AliasChoices("fast_llm", "fast_llm_model"),
+    )
+    reasoning_llm: Literal["qwen-plus"] = Field(
+        default="qwen-plus",
+        validation_alias=AliasChoices("reasoning_llm", "reasoning_llm_model"),
+    )
     embedding_model: Literal["text-embedding-v4"] = "text-embedding-v4"
     rerank_model: Literal["qwen3-rerank"] = "qwen3-rerank"
 
@@ -36,8 +45,14 @@ class Settings(BaseSettings):
     milvus_token: SecretStr = SecretStr("")
     milvus_db: str = "default"
     milvus_collection: str = "lexguard_knowledge"
-    mongodb_uri: SecretStr = SecretStr("mongodb://192.168.91.222:27017")
-    mongodb_db: str = "lexguard_db"
+    mongodb_uri: SecretStr = Field(
+        default=SecretStr("mongodb://192.168.91.222:27017"),
+        validation_alias=AliasChoices("mongodb_uri", "mongo_uri"),
+    )
+    mongodb_db: str = Field(
+        default="lexguard_db",
+        validation_alias=AliasChoices("mongodb_db", "mongo_db_name"),
+    )
 
     minio_endpoint: str = "192.168.91.222:9000"
     minio_access_key: SecretStr = SecretStr("")

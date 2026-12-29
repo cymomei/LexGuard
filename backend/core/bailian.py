@@ -1,5 +1,6 @@
 """百炼兼容接口。用 async with BailianClient() 共享并释放连接池。"""
 
+import asyncio
 import json
 import re
 from functools import cached_property
@@ -7,6 +8,7 @@ from typing import Self
 
 import httpx
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from openai import APIConnectionError, APIStatusError
 from pydantic import BaseModel, Field
 
 from backend.core.config import Settings, get_settings
@@ -16,6 +18,16 @@ RERANK_INSTRUCT = (
     "Rank Chinese statutes and guiding cases by how directly they address "
     "the legal issue and facts in the query."
 )
+
+
+def transient_failure(exc: Exception) -> bool:
+    """只有连接、限流和服务端暂时故障可以重试或降级。"""
+    if isinstance(exc, (TimeoutError, APIConnectionError, httpx.TransportError)):
+        return True
+    if isinstance(exc, (APIStatusError, httpx.HTTPStatusError)):
+        status = exc.response.status_code
+        return status in {408, 429} or status >= 500
+    return False
 
 
 class RerankResult(BaseModel):
@@ -127,9 +139,14 @@ class BailianClient:
             "api_key": self._key,
             "base_url": self._base_url,
             "timeout": self.settings.dashscope_timeout_seconds,
+            "max_retries": 1,
             "http_async_client": self._http,
             "http_client": self._sync_mock,
         }
+
+    @cached_property
+    def llm_semaphore(self) -> asyncio.Semaphore:
+        return asyncio.Semaphore(3)
 
     @cached_property
     def fast_llm(self) -> ChatOpenAI:
@@ -142,7 +159,11 @@ class BailianClient:
     @cached_property
     def reasoning_llm(self) -> ChatOpenAI:
         """用于法律三段论、工具调用、风险定性和引文核验。"""
-        return ChatOpenAI(model=self.settings.reasoning_llm, **self._model_options())
+        return ChatOpenAI(
+            model=self.settings.reasoning_llm,
+            extra_body={"enable_thinking": False},
+            **self._model_options(),
+        )
 
     @cached_property
     def embeddings(self) -> OpenAIEmbeddings:
