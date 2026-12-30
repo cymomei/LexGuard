@@ -12,6 +12,7 @@ SLOT_RULES: dict[str, dict[str, str]] = {
         "avg_monthly_salary": "离职前 12 个月的平均应发月工资是多少元？工作未满一年可按实际月份说明。",
         "has_written_contract": "双方是否签过书面劳动合同？",
         "termination_reason": "谁提出了解除劳动关系？给出的理由是什么，有没有提前书面通知？",
+        "last_month_salary": "为核算代通知金，解除劳动合同前一个月的工资是多少元？",
     },
     "房屋租赁": {
         "user_role": "您是出租人还是承租人？",
@@ -41,6 +42,7 @@ _GENERAL = re.compile(
 _AMOUNT_REQUEST = re.compile(
     r"(?:赔|拿|给|付|补偿|赔偿|赔偿金|补偿金|利息|本息|还|领|主张)(?:到|得|我|给我|为|是|有|能有)?多少(?!天|年|份|种|倍)"
     r"|多少(?:钱|元|赔偿|补偿|利息)|(?:核算|估算|测算|算算|算一下|帮.{0,3}算)|(?:补偿金|赔偿金|利息)呢"
+    r"|算(?:借期内|逾期)(?:的)?(?:利息|本息)|(?:计算|算出)(?:总额|金额|合计)"
 )
 CALC_SLOTS = {
     "劳动争议": {"work_months", "avg_monthly_salary"},
@@ -66,7 +68,9 @@ def consultation_intent(category: str, question: str) -> str:
     ) or (category == "民间借贷" and re.search(r"利息|本息|计息|砍头息|利率", question))
     general = _GENERAL.search(question)
     personal_amount = _AMOUNT_REQUEST.search(question)
-    if general and not re.search(r"我|本案|月薪|工龄|帮忙算|本金\d|借了\d", question):
+    if general and not re.search(
+        r"我|本案|月薪|工龄|帮忙算|本金\d|借了\d|月工资\d", question
+    ):
         return "general"
     if (
         subject
@@ -89,7 +93,13 @@ def consultation_intent(category: str, question: str) -> str:
 def relevant_slots(category: str, question: str) -> set[str]:
     intent = consultation_intent(category, question)
     if intent == "calculate":
-        return CALC_SLOTS[category]
+        slots = CALC_SLOTS[category].copy()
+        if category == "劳动争议":
+            if re.search(r"N\+1|代通知金|未提前通知", question, re.IGNORECASE):
+                slots.add("last_month_salary")
+            if re.search(r"(?:没|未)(?:有)?(?:说|说明|告知)(?:理由|原因)", question):
+                slots.add("termination_reason")
+        return slots
     if intent == "assess":
         if category == "劳动争议" and re.search(
             r"解除|辞退|解雇|开除|裁员|辞职", question
@@ -98,6 +108,10 @@ def relevant_slots(category: str, question: str) -> set[str]:
         if category == "房屋租赁" and re.search(
             r"扣押金|押金|提前解约|提前退租|违约金", question
         ):
+            if "押金" in question and re.search(
+                r"退(?:还)?(?:给)?我?多少|多少元|多少钱", question
+            ):
+                return {"deposit", "disputed_clause"}
             return {"disputed_clause"}
         if category == "民间借贷" and re.search(
             r"到期|逾期|能否要求.{0,5}还|能要求.{0,5}还", question
@@ -115,6 +129,9 @@ def clarification_questions(
     """按已确认事实生成缺失项与话术，跳过已追问项和一般法理查询。"""
     questions = {}
     for slot, question in SLOT_RULES.get(profile.dispute_category, {}).items():
+        if slot == "last_month_salary" and relevant is None:
+            # 上月工资只用于代通知金，通用劳动案情清单仍只询问平均工资。
+            continue
         if slot in asked_slots or (relevant is not None and slot not in relevant):
             continue
         value = (

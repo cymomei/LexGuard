@@ -189,17 +189,20 @@ def _extract_numbers(text: str, category: str) -> dict:
             or (category == TRAINING and key == "tuition_fee")
         ):
             continue
-        prefix = (
-            r"(?<!社平)(?<!上月)(?<!上个)(?<!上个月)(?<!当地)"
-            if key == "avg_monthly_salary"
-            else ""
-        )
+        source = text
+        if key == "avg_monthly_salary":
+            # 先屏蔽其他工资基数，避免「上月工资」中的「月工资」覆盖平均工资。
+            source = re.sub(
+                _AMOUNTS["last_month_salary"] + "|" + _AMOUNTS["local_avg_salary"],
+                " ",
+                text,
+            )
         match = re.search(
-            prefix
-            + label
+            label
             + r"(?:改为|更正为|调整为|一共|共计|实付|缴纳|交|缴|付|共|为|是|有|了|约|：|:)*"
-            + _NUMBER,
-            text,
+            + _NUMBER
+            + r"(?![\d笔次份成%]|\.\d)",
+            source,
         )
         if match:
             amount = _number(*match.groups())
@@ -208,7 +211,7 @@ def _extract_numbers(text: str, category: str) -> dict:
         # 排除工资统计窗口、日历日期和提前通知期，避免将其叠加工龄。
         tenure = re.sub(
             r"\d{4}年(?:\d{1,2}月(?:\d{1,2}日)?)?"
-            r"|(?:前|近|过去|提前|上)" + _NUMBER + r"个月"
+            r"|(?:前|近|过去|提前|上|额外支付|支付)" + _NUMBER + r"个月"
             r"|" + _NUMBER + r"个月(?=的?平均)",
             "",
             text,
@@ -368,7 +371,12 @@ def extract_offline(
         role = role or (
             predicted.user_role if predicted.dispute_category == TRAINING else ""
         )
-    values.update(_extract_numbers(text, category))
+    extracted = _extract_numbers(text, category)
+    if answering == "last_month_salary" and "avg_monthly_salary" not in extracted:
+        values.pop("avg_monthly_salary", None)
+    if category == LOAN and re.search(r"(?:预扣|扣除|先扣)了?一笔", text):
+        values.pop("pre_deducted_fee", None)
+    values.update(extracted)
     if answering in {
         "termination_reason",
         "disputed_clause",

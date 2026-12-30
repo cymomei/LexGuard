@@ -753,6 +753,58 @@ async def test_unexplained_dismissal_only_missing_salary():
     assert "若违法解除成立" in result["final_answer"]
 
 
+@pytest.mark.parametrize("reply", ["8600元", "上月工资8600元"])
+async def test_notice_pay_requires_last_salary_even_with_statute_number(reply):
+    graph = build_consult_graph(search=AsyncMock(return_value=[citation()]))
+    question = (
+        "我工作11个月，平均月工资7200元，当地社平工资6500元，"
+        "符合劳动合同法第四十条，选择额外支付一个月工资，按N+1计算总额。"
+    )
+    state = await graph.ainvoke({"message": question}, config())
+    assert state["questions"].keys() == {"last_month_salary"}
+    result = await graph.ainvoke(Command(resume=reply), config())
+    assert result["tool_results"][0]["total_amount"] == 15800
+    assert not result["tool_results"][0]["estimate"]
+
+
+async def test_unknown_deduction_is_not_one_yuan():
+    graph = build_consult_graph(search=AsyncMock(return_value=[citation()]))
+    question = (
+        "借款本金12000元，预扣了一笔利息，年利率9%，LPR为3%，借期60天，算借期内利息。"
+    )
+    state = await graph.ainvoke({"message": question}, config())
+    assert state["questions"].keys() == {"pre_deducted_fee"}
+    result = await graph.ainvoke(Command(resume="500元"), config())
+    assert result["tool_results"][0]["actual_principal"] == 11500
+
+
+@pytest.mark.parametrize(
+    ("question", "slot"),
+    [
+        ("房东约定全退押金，到期应退我多少钱？", "deposit"),
+        (
+            "借款本金5000元，没有预扣，LPR3%，借期90天，算借期内利息。",
+            "agreed_annual_rate",
+        ),
+    ],
+)
+async def test_amount_request_only_asks_for_unknown_input(question, slot):
+    state = await build_consult_graph().ainvoke({"message": question}, config())
+    assert state["questions"].keys() == {slot}
+
+
+async def test_replacement_law_search_drops_only_historical_number():
+    graph = build_consult_graph(search=AsyncMock(return_value=[citation()]))
+    for question, number in [
+        ("旧合同法第一百一十四条的违约金约定现在民法典如何规定？", ""),
+        ("现行劳动合同法第四十条怎么理解？", "第四十条"),
+    ]:
+        state = await graph.ainvoke({"message": question}, config(question))
+        assert "第一百一十四条" not in state["rewritten_query"]
+        if number:
+            assert number in state["rewritten_query"]
+
+
 async def test_civil_case_overrides_incorrect_model_and_checks_streamed_citations():
     prediction = CaseProfile(
         dispute_category="民间借贷", user_role="借款人", key_numbers={"borrow_days": 66}

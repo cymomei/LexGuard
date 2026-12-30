@@ -161,6 +161,15 @@ def _search_plan(
 
 def _search_terms(question: str, profile: CaseProfile, *, offline: bool) -> str:
     category = profile.dispute_category
+    # 查找旧法在民法典中的对应规定时，原条号不能作为新法条号加权。
+    if re.search(r"现在|现行|对应|民法典", question):
+        migrated = re.sub(
+            r"(?<!劳动)(?:旧|原)?(?:《)?(?:中华人民共和国)?(?:合同法|婚姻法|物权法|侵权责任法)》?第[零〇一二三四五六七八九十百千万\d]+条",
+            "",
+            question,
+        )
+        if migrated != question:
+            return f"民法典 {migrated}"
     if re.search(r"第[零一二三四五六七八九十百千万\d]+条|指导案例\d+号", question):
         return question
     if category == LABOR and re.search(
@@ -316,10 +325,13 @@ def build_consult_graph(
             extracted = extract_offline(
                 message, previous, prediction, answering=answering
             )
-            if answering == "avg_monthly_salary" and (
-                salary := re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*元?\s*", message)
-            ):
-                form = {"avg_monthly_salary": float(salary[1])}
+            if answering in {
+                "avg_monthly_salary",
+                "last_month_salary",
+                "deposit",
+                "pre_deducted_fee",
+            } and (amount := re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*元?\s*", message)):
+                form = {answering: float(amount[1])}
         profile = merge_profile(previous, extracted, form)
         same_case = (
             bool(previous.confirmed_facts)
@@ -343,7 +355,7 @@ def build_consult_graph(
             and not profile.dispute_category
             and mode != "clause"
             and not re.search(
-                r"合同|违约|法典|法条|法律|仲裁|诉讼|法规|赔偿|起诉|立案|维权|权利|责任|合法|违法|管辖",
+                r"合同|违约|法典|法条|法律|仲裁|诉讼|法规|赔偿|起诉|立案|维权|权利|义务|责任|合法|违法|管辖",
                 question,
             )
         ):
