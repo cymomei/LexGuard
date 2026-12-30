@@ -1,11 +1,15 @@
 """冻结题集的配额、金额和计分边界。"""
 
 import json
+import sys
 from collections import Counter
+from contextlib import asynccontextmanager
 from decimal import ROUND_HALF_UP, Decimal
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from scripts import evaluate as runner
 from scripts.evaluate import evaluate, load_set, score
 
 
@@ -106,3 +110,86 @@ async def test_graph_observation_without_answers(questions):
     assert not score(qs[2], preds[2])["pass"]
     preds[3]["refused"] = False
     assert not score(qs[3], preds[3])["pass"]
+
+
+def test_subset_cli_defaults_to_mock(monkeypatch, tmp_path):
+    monkeypatch.setenv("MOCK_EXTERNAL_SERVICES", "false")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["evaluate.py", "--ids", "d06, B03,d06", "--output-dir", str(tmp_path)],
+    )
+    runner.main()
+    report = (tmp_path / "eval_set.md").read_text("utf8")
+    assert "MOCK" in report and "通过 2/2 题" in report
+    assert "| A | MRR@5 | 无样本 |" in report
+    assert "| B | 追问召回率 | 1/1（100.0%） |" in report
+    assert "| D | 超范围拒答 | 1/1（100.0%） |" in report
+    lines = (tmp_path / "eval_set_predictions.jsonl").read_text("utf8").splitlines()
+    assert [json.loads(line)["id"] for line in lines] == ["D06", "B03"]
+
+
+def test_reject_unknown_or_empty_subset(questions):
+    for ids in ("A25,A26", "", "D01,,B02"):
+        with pytest.raises(ValueError, match="题号"):
+            runner.select_questions(list(questions.values()), ids)
+
+
+def test_subset_hit_denominators(questions):
+    rows = []
+    for key in ("C01", "C02", "D04", "D06"):
+        q = questions[key]
+        targets = q["expected"].get("basis") or q["expected"].get("chunk_ids", [])
+        p = {
+            "score": {"pass": True},
+            "ms": 10,
+            "error": "",
+            "top5": [{"id": k, "status": "现行有效"} for k in targets],
+        }
+        rows.append((q, p))
+    rows[0][1]["top5"] = []
+    assert list(runner.group_metrics(rows)) == [
+        ("C", "2/2（100.0%）", "1/2（50.0%）", 10),
+        ("D", "2/2（100.0%）", "1/1（100.0%）", 10),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_live_requires_real_checkpoint(questions, monkeypatch):
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-only")
+    health = dict.fromkeys(("milvus", "mongodb", "minio"), "ok")
+    monkeypatch.setattr(runner.StorageClients, "health", AsyncMock(return_value=health))
+    # pytest 环境下 open_checkpointer 固定回退到内存。
+    with pytest.raises(RuntimeError, match="MongoDB"):
+        await evaluate([questions["A01"]], live=True)
+
+
+@pytest.mark.asyncio
+async def test_live_isolated_threads_and_error_cleanup(questions, monkeypatch):
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-only")
+    health = {"milvus": "ok", "mongodb": "ok", "minio": "error"}
+    monkeypatch.setattr(runner.StorageClients, "health", AsyncMock(return_value=health))
+    saver = MagicMock(spec=runner.MongoDBSaver)
+
+    @asynccontextmanager
+    async def checkpoint(settings):
+        assert not settings.mock_external_services
+        yield saver
+
+    graph = MagicMock()
+    graph.ainvoke = AsyncMock(
+        side_effect=[TimeoutError("private"), {"final_answer": "完成"}]
+    )
+    monkeypatch.setattr(runner, "open_checkpointer", checkpoint)
+    monkeypatch.setattr(runner, "build_consult_graph", lambda **kwargs: graph)
+    info = {}
+    rows = await evaluate([questions["B01"], questions["B02"]], live=True, info=info)
+    assert info["live"] and info["health"] == health
+    assert [r["error"] for r in rows] == ["TimeoutError", ""]
+    threads = [
+        call.args[1]["configurable"]["thread_id"]
+        for call in graph.ainvoke.await_args_list
+    ]
+    assert threads[0].startswith("eval-live:") and threads[0].endswith(":B01")
+    assert threads[1] == threads[0].removesuffix("B01") + "B02"
+    assert [call.args[0] for call in saver.adelete_thread.await_args_list] == threads

@@ -168,6 +168,17 @@ uv run --env-file .env uvicorn backend.api.main:app --host 127.0.0.1 --port 8000
 uv run python -X utf8 scripts/evaluate.py --output-dir reports/local
 ```
 
+`scripts/evaluate.py` 默认使用 MOCK。加 `--live` 后从运行环境加载百炼和内网服务配置，按题顺序执行。`--ids` 在两种模式下均可用，按输入顺序去重，报告按实际抽测题数统计。
+
+```powershell
+uv run --env-file .env python -X utf8 scripts/evaluate.py --live --ids A02,A03,A17,A20,A21,D04 --output-dir reports/live_debug
+uv run --env-file .env python -X utf8 scripts/evaluate.py --live --output-dir reports/live
+```
+
+LIVE 启动时检查存储服务。Milvus 知识集合或 MongoDB 检查点不可用会中止评测。MinIO 状态单独记录，60 题只涉及检索和咨询。A 组直接检索，B/C/D 组使用独立的 `eval-live:` 会话，逐题清理检查点。`--corpus` 在 LIVE 下仅用于校验题集引用，实际检索使用 Milvus 中的知识。
+
+每次运行写入 `eval_set.md` 和 `eval_set_predictions.jsonl`，同名文件会更新。默认目录为 `reports/`，LIVE 使用 `reports/live/`，指定 `--ids` 时再追加 `subset/`。显式传入 `--output-dir` 可直接指定目录。分组 Hit@5 只统计有目标依据的题，B 组没有目标，C 组仅观察依据命中，D 组只统计旧法对照题。
+
 快速抽查和演示合同生成可分别运行以下命令。
 
 ```powershell
@@ -177,7 +188,7 @@ uv run python scripts/run_eval.py --dataset data/eval/retrieval_smoke.json --lim
 uv run python scripts/generate_demo_contracts.py
 ```
 
-评测固定使用 MOCK，默认载入全量语料，不要求启动 API。每题独立线程，检索题调用 RetrievalService，其余题运行咨询图。默认输出 `reports/<数据集名称>.md`，同名报告会更新。演示生成器会重新生成两份虚构合同。
+`scripts/run_eval.py` 固定使用 MOCK，默认载入全量语料，不要求启动 API。每题独立线程，检索题调用 RetrievalService，其余题运行咨询图。默认输出 `reports/<数据集名称>.md`，同名报告会更新。演示生成器会重新生成两份虚构合同。
 
 - [检索抽查集](data/eval/retrieval_smoke.json) 使用字符串 `query` 和 `expected`（目标 chunk_id）。默认种子缺两个目标，建议使用全量或 200 条样本。
 - [扩展模板](data/eval/end_to_end_sample.json) 包含 8 题。用 `kind` 区分 qa、clarify、obsolete 和 calculate。追问题填写 `missing_slots`，可用 `resume` 验证补充后的结果。旧法题给出 `obsolete_id` 和目标现行依据。计算题用 `tool` 和 `amounts` 标注预期工具及金额，区分利息、本息和超出部分。

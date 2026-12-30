@@ -778,6 +778,50 @@ async def test_unknown_deduction_is_not_one_yuan():
     assert result["tool_results"][0]["actual_principal"] == 11500
 
 
+async def test_lease_rent_is_not_evidence_of_deposit():
+    question = "我是承租人，月租金3000元，合同约定到期退还全部押金，应退我多少钱？"
+    prediction = CaseProfile(
+        dispute_category="房屋租赁",
+        confirmed_facts=["押金3000元"],
+        key_numbers={"monthly_rent": 3000, "deposit": 3000},
+    )
+    profile = extract_offline(question, CaseProfile(), prediction)
+    assert profile.key_numbers["monthly_rent"] == 3000
+    assert "deposit" not in profile.key_numbers
+    assert profile.confirmed_facts == [question]
+    graph = build_consult_graph(search=AsyncMock(return_value=[citation()]))
+    first = await graph.ainvoke({"message": question}, config())
+    assert first["__interrupt__"][0].value["missing_slots"] == ["deposit"]
+    resumed = await graph.ainvoke(Command(resume="押二付一"), config())
+    assert resumed["case_profile"].key_numbers["deposit"] == 6000
+    assert not resumed.get("__interrupt__")
+
+
+@pytest.mark.parametrize(
+    ("message", "amount"),
+    [
+        ("房租3000，要求退押金", None),
+        ("房租3000，押金一直没退", None),
+        ("月租金3000元，押金两个月后退", None),
+        ("房东要求押金为一个月租金", None),
+        ("押一付三，月租3000", 3000),
+        ("月租金3000元，押二付一", 6000),
+        ("月租3000，押金为一个月租金", 3000),
+        ("押金6000", 6000),
+        ("交了3000押金", 3000),
+        ("房租3000，交了6000元的押金", 6000),
+        ("月租3000，押一付三，实际押金4500", 4500),
+        ("房租3000元，押金0元", 0),
+    ],
+)
+async def test_deposit_requires_amount_or_explicit_multiplier(message, amount):
+    prediction = CaseProfile(dispute_category="房屋租赁", key_numbers={"deposit": 9999})
+    profile = extract_offline(message, CaseProfile(), prediction)
+    assert profile.key_numbers.get("deposit") == amount
+    offline = extract_offline(message, CaseProfile())
+    assert offline.key_numbers.get("deposit") == amount
+
+
 @pytest.mark.parametrize(
     ("question", "slot"),
     [

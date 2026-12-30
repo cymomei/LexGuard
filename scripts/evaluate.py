@@ -1,22 +1,27 @@
-"""工作安排 60 题离线评测。独立于 scripts/run_eval.py 的小样本格式。"""
+"""60 题独立评测。默认 MOCK，使用 --live 连接百炼和真实存储。"""
 
 import argparse
 import asyncio
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langgraph.checkpoint.mongodb import MongoDBSaver
+from pymongo.errors import PyMongoError
 
+from backend.agents.checkpointer import open_checkpointer
 from backend.agents.consult_graph import REFUSAL, build_consult_graph
 from backend.agents.slot_rules import SLOT_RULES
 from backend.core.clients import StorageClients
@@ -106,7 +111,7 @@ def ranked(cites):
     ]
 
 
-async def predict(service, graph, *, id, group, query):
+async def predict(service, graph, *, id, group, query, thread_id=None, timeout=60):
     start = perf_counter()
     tracker = Calls()
     p = {
@@ -121,12 +126,12 @@ async def predict(service, graph, *, id, group, query):
         "error": "",
     }
     try:
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(timeout):
             if group == "A":
                 p["top5"] = ranked(await service.search(query))
             else:
                 cfg = {
-                    "configurable": {"thread_id": id},
+                    "configurable": {"thread_id": thread_id or id},
                     "callbacks": [tracker],
                     "recursion_limit": 15,
                 }
@@ -152,8 +157,8 @@ async def predict(service, graph, *, id, group, query):
                         await service.search(query, only_effective=True)
                     )
     except Exception as exc:  # noqa: BLE001 — 逐题隔离第三方组件错误
-        # 单题失败仍保留在分母内。
-        p["error"] = f"{type(exc).__name__} {exc}"[:240]
+        # SDK 异常文本可能包含连接串、请求头或原始输入。
+        p["error"] = error_label(exc)
     p["ms"] = round(1000 * (perf_counter() - start), 2)
     return p
 
@@ -200,20 +205,80 @@ def score(q, p):
     }
 
 
-async def evaluate(qs, corpus=CORPUS):
-    settings = Settings(mock_external_services=True, mock_corpus_path=corpus)
-    storage = StorageClients(settings)
+def error_label(exc):
+    if isinstance(exc, ExceptionGroup):
+        return ", ".join(dict.fromkeys(error_label(e) for e in exc.exceptions))
+    status = getattr(exc, "status_code", None)
+    return type(exc).__name__ + (f" HTTP {status}" if isinstance(status, int) else "")
+
+
+async def delete_checkpoint(saver, thread_id):
     try:
-        service = RetrievalService(storage)
-        graph = build_consult_graph(settings=settings, search=service.search)
-        predictions = []
-        for q in qs:
-            predictions.append(
-                await predict(
-                    service, graph, id=q["id"], group=q["group"], query=q["query"]
+        await saver.adelete_thread(thread_id)
+    except (PyMongoError, OSError) as exc:
+        # 单次清理失败时保留独立线程标识，以便定位，不改变题目判分。
+        print("检查点清理失败", thread_id, error_label(exc), flush=True)
+
+
+async def evaluate(qs, corpus=CORPUS, *, live=False, info=None):
+    settings = Settings(mock_external_services=not live, mock_corpus_path=corpus)
+    if live and not settings.dashscope_api_key:
+        raise RuntimeError("未配置百炼凭据")
+    storage = StorageClients(settings)
+    prefix = f"eval-live:{uuid4().hex}:" if live else ""
+    timeout = max(180, settings.dashscope_timeout_seconds * 3) if live else 60
+    try:
+        if live:
+            health = await storage.health()
+            print("LIVE 存储检查", health, flush=True)
+            if health["milvus"] != "ok" or health["mongodb"] != "ok":
+                raise RuntimeError("Milvus 或 MongoDB 不可用，已停止 LIVE 评测")
+            if info is not None:
+                info.update(
+                    live=True,
+                    health=health,
+                    models=[
+                        settings.fast_llm,
+                        settings.reasoning_llm,
+                        settings.embedding_model,
+                        settings.rerank_model,
+                    ],
                 )
+        service = RetrievalService(storage)
+        async with open_checkpointer(settings) as saver:
+            if live and not isinstance(saver, MongoDBSaver):
+                raise RuntimeError("LIVE 评测要求 MongoDB 检查点可用")
+            graph = build_consult_graph(
+                checkpointer=saver,
+                settings=settings,
+                search=service.search,
+                refresh_sources=service.refresh_sources,
             )
-        return predictions
+            predictions = []
+            for q in qs:
+                thread_id = prefix + q["id"]
+                try:
+                    prediction = await predict(
+                        service,
+                        graph,
+                        id=q["id"],
+                        group=q["group"],
+                        query=q["query"],
+                        thread_id=thread_id,
+                        timeout=timeout,
+                    )
+                finally:
+                    # A 组直接检索，只有咨询图写入了会话检查点。
+                    if live and q["group"] != "A":
+                        await delete_checkpoint(saver, thread_id)
+                predictions.append(prediction)
+                if live:
+                    print(
+                        f"{q['id']} {prediction['ms']} ms",
+                        prediction["error"] or "完成",
+                        flush=True,
+                    )
+            return predictions
     finally:
         await storage.close()
 
@@ -224,6 +289,32 @@ def ratio(a, b):
 
 def names(rows):
     return "、".join(p["id"] for p in rows) or "无"
+
+
+def group_metrics(pairs):
+    """命中率仅统计提供目标主键的题目，C 组依据命中作为观察项。"""
+    for group in "ABCD":
+        rows = [(q, p) for q, p in pairs if q["group"] == group]
+        if not rows:
+            continue
+        hits = []
+        for q, p in rows:
+            expected = q["expected"]
+            targets = expected.get("chunk_ids") or expected.get("basis")
+            if targets:
+                hits.append(
+                    not p["error"]
+                    and any(
+                        c["id"] in targets and c["status"] == "现行有效"
+                        for c in p["top5"][:5]
+                    )
+                )
+        yield (
+            group,
+            ratio(sum(p["score"]["pass"] for _, p in rows), len(rows)),
+            ratio(sum(hits), len(hits)),
+            sum(p["ms"] for _, p in rows) / len(rows),
+        )
 
 
 def summary(qs, preds, info):
@@ -261,14 +352,18 @@ def summary(qs, preds, info):
         and all(c["status"] == "现行有效" for c in p["filtered"])
         and not p["error"]
     ]
-    mrr = (
-        sum(
-            1 / p["score"]["rank"]
-            for q, p in pairs
-            if q["group"] == "A" and p["score"]["rank"]
-        )
-        / 25
+    counts = Counter(q["group"] for q in qs)
+    expected_asks = sum(q["expected"]["trigger_interrupt"] for q, _ in b)
+    ranks = sum(
+        1 / p["score"]["rank"]
+        for q, p in pairs
+        if q["group"] == "A" and p["score"]["rank"]
     )
+    mrr = f"{ranks / counts['A']:.4f}" if counts["A"] else "无样本"
+    live = info.get("live", False)
+    mode = "LIVE · Milvus + BM25 + 百炼精排" if live else "MOCK · BM25 + 模拟精排"
+    source = "校验语料" if live else "语料"
+    count = len(pairs)
     unanswered = [
         p
         for q, p in pairs
@@ -277,47 +372,72 @@ def summary(qs, preds, info):
         and (not p["top5"] if q["group"] == "A" else not p["answer"].strip())
     ]
     lines = [
-        "# LexGuard 60 题离线实测",
+        f"# LexGuard {count} 题{'真机' if live else '离线'}实测",
         "",
-        f"业务提交 {info['commit']} · 题集 v1 候选 · MOCK · BM25 + 模拟精排 · Top 5 · 60 题",
+        f"业务提交 {info['commit']} · 题集 v1 候选 · {mode} · Top 5 · {count} 题",
         "",
         f"题集 SHA-256（LF） `{info['dataset']}`",
-        f"\n语料 SHA-256（LF） `{info['corpus']}`",
-        "",
-        f"按各组条件通过 {sum(p['score']['pass'] for p in preds)}/60 题。各组考查内容不同，此计数不表示法律回答准确率。",
-        "",
-        "| 组别 | 指标 | 结果 |",
-        "|---|---|---|",
-        f"| A | Hit@5 | {ratio(total('hit'), 25)} |",
-        f"| A | MRR@5 | {mrr:.4f} |",
-        f"| B | 追问精确率 | {ratio(len(tp), len(asks))} |",
-        f"| B | 追问召回率 | {ratio(len(tp), 10)} |",
-        f"| B | 缺失键集合完全一致 | {ratio(total('slots'), 15)} |",
-        f"| C | 工具选对且仅调用一次 | {ratio(total('tool'), 10)} |",
-        f"| C | 工具和参数全对 | {ratio(total('params'), 10)} |",
-        f"| C | 所列金额到分一致且非估算 | {ratio(total('money'), 10)} |",
-        f"| D | 未过滤检索前五含指定旧法 | {ratio(len(before), 5)} |",
-        f"| D | 过滤后直接检索前五非空且均有效 | {ratio(len(after), 5)} |",
-        f"| D | 咨询图前五引文非空且均有效 | {ratio(total('clean'), 5)} |",
-        f"| D | 咨询图前五命中目标现行依据 | {ratio(total('current'), 5)} |",
-        f"| D | 旧法题两项同时满足且完成回答 | {ratio(sum(p['score']['pass'] for q, p in olds), 5)} |",
-        f"| D | 超范围拒答 | {ratio(total('refusal'), 5)} |",
-        "",
-        f"误问 {names(extra)}。漏问或未完成预期中断 {names(missed)}。异常 {names(p for p in preds if p['error'])}。",
-        f"空结果（不含正常中断） {names(unanswered)}。总计 {sum(p['ms'] for p in preds):.1f} 毫秒。",
-        f"失败题号 {names(p for p in preds if not p['score']['pass'])}。",
-        "",
-        "A 直接检索，按任一可接受目标首次命中计分。B 只测首轮，正例要求中断，负例须正常回答，另核对缺失键。C 监听咨询图实际调用，独立核对结构化金额。D 拒答要求返回拒答文本且未调用工具、无引文。均不评判生成文本的法律正确性。",
-        "",
-        "MOCK 在建索引时按效力筛选。未过滤与过滤两次查询各自排名，不能据此前五差异推算候选级拦截率，该项无可观测样本。D 组对照检索另在咨询图结束后执行。耗时含首次建索引和对照，不代表首字延迟。LIVE 与四组消融未测。",
-        "",
-        "## 逐题记录",
-        "",
-        "[标准答案](../data/eval_set.json) · [预测、实际参数及排序](eval_set_predictions.jsonl)",
-        "",
-        "| ID | 题目 | 结果 | 观测或未通过项 | 毫秒 |",
-        "|---|---|---|---:|---:|",
+        f"\n{source} SHA-256（LF） `{info['corpus']}`",
     ]
+    if live:
+        lines.extend(
+            [
+                "",
+                "配置模型 " + "、".join(info["models"]),
+                "",
+                "检查点 MongoDBSaver · "
+                + " · ".join(f"{k} {v}" for k, v in info["health"].items()),
+                "",
+                "本地 JSONL 仅用于校验题集。实际检索使用当前 Milvus 集合。",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            f"按各组条件通过 {sum(p['score']['pass'] for p in preds)}/{count} 题。各组考查内容不同，此计数不表示法律回答准确率。",
+            "",
+            "| 组别 | 通过率 | 有效目标 Hit@5 | 平均毫秒 |",
+            "|---|---|---|---:|",
+            *(
+                f"| {g} | {passed} | {hit} | {ms:.1f} |"
+                for g, passed, hit, ms in group_metrics(pairs)
+            ),
+            "",
+            "命中率只统计带目标主键的题。C 组的依据命中仅作观察，D 组只统计旧法对照题。",
+            "",
+            "| 组别 | 指标 | 结果 |",
+            "|---|---|---|",
+            f"| A | Hit@5 | {ratio(total('hit'), counts['A'])} |",
+            f"| A | MRR@5 | {mrr} |",
+            f"| B | 追问精确率 | {ratio(len(tp), len(asks))} |",
+            f"| B | 追问召回率 | {ratio(len(tp), expected_asks)} |",
+            f"| B | 缺失键集合完全一致 | {ratio(total('slots'), len(b))} |",
+            f"| C | 工具选对且仅调用一次 | {ratio(total('tool'), counts['C'])} |",
+            f"| C | 工具和参数全对 | {ratio(total('params'), counts['C'])} |",
+            f"| C | 所列金额到分一致且非估算 | {ratio(total('money'), counts['C'])} |",
+            f"| D | 未过滤检索前五含指定旧法 | {ratio(len(before), len(olds))} |",
+            f"| D | 过滤后直接检索前五非空且均有效 | {ratio(len(after), len(olds))} |",
+            f"| D | 咨询图前五引文非空且均有效 | {ratio(total('clean'), len(olds))} |",
+            f"| D | 咨询图前五命中目标现行依据 | {ratio(total('current'), len(olds))} |",
+            f"| D | 旧法题两项同时满足且完成回答 | {ratio(sum(p['score']['pass'] for q, p in olds), len(olds))} |",
+            f"| D | 超范围拒答 | {ratio(total('refusal'), counts['D'] - len(olds))} |",
+            "",
+            f"误问 {names(extra)}。漏问或未完成预期中断 {names(missed)}。异常 {names(p for p in preds if p['error'])}。",
+            f"空结果（不含正常中断） {names(unanswered)}。总计 {sum(p['ms'] for p in preds):.1f} 毫秒。",
+            f"失败题号 {names(p for p in preds if not p['score']['pass'])}。",
+            "",
+            "A 直接检索，按任一可接受目标首次命中计分。B 只测首轮，正例要求中断，负例须正常回答，另核对缺失键。C 监听咨询图实际调用，独立核对结构化金额。D 拒答要求返回拒答文本且未调用工具、无引文。均不评判生成文本的法律正确性。",
+            "",
+            "未过滤与过滤两次查询各自排名，不能据此前五差异推算候选级拦截率。D 组对照检索另在咨询图结束后执行。耗时含首次建索引和对照，不代表首字延迟。",
+            "",
+            "## 逐题记录",
+            "",
+            f"[标准答案](<{info.get('dataset_link', '../data/eval_set.json')}>) · [预测、实际参数及排序](eval_set_predictions.jsonl)",
+            "",
+            "| ID | 题目 | 结果 | 观测或未通过项 | 毫秒 |",
+            "|---|---|---|---:|---:|",
+        ]
+    )
     for q, p in pairs:
         s = p["score"]
         labels = {
@@ -355,13 +475,34 @@ def digest(path):
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def select_questions(questions, ids):
+    if ids is None:
+        return questions
+    requested = [key.strip().upper() for key in ids.split(",")]
+    mapping = {q["id"]: q for q in questions}
+    if any(key not in mapping for key in requested):
+        raise ValueError("题号为空或不存在，请使用逗号分隔的题号，例如 A02,D04")
+    return [mapping[key] for key in dict.fromkeys(requested)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--corpus", type=Path, default=CORPUS)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "reports")
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--live", action="store_true", help="使用真实百炼与内网服务")
+    parser.add_argument("--ids", help="逗号分隔的题号，按指定顺序去重抽测")
     args = parser.parse_args()
-    qs = load_set(args.dataset, args.corpus)
+    try:
+        qs = select_questions(load_set(args.dataset, args.corpus), args.ids)
+    except ValueError as exc:
+        parser.error(str(exc))
+    out = args.output_dir or ROOT / "reports"
+    if not args.output_dir:
+        if args.live:
+            out /= "live"
+        if args.ids:
+            out /= "subset"
     git = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"],
         cwd=ROOT,
@@ -374,9 +515,12 @@ def main():
         "dataset": digest(args.dataset),
         "corpus": digest(args.corpus),
     }
-    preds = asyncio.run(evaluate(qs, args.corpus))
+    try:
+        info["dataset_link"] = Path(os.path.relpath(args.dataset, out)).as_posix()
+    except ValueError:  # Windows 跨盘符输出
+        info["dataset_link"] = args.dataset.resolve().as_posix()
+    preds = asyncio.run(evaluate(qs, args.corpus, live=args.live, info=info))
     report = summary(qs, preds, info)
-    out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
     (out / "eval_set_predictions.jsonl").write_text(
         "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds),

@@ -49,6 +49,18 @@ BLOCKED = re.compile(
 )
 _NUMBER = r"(\d+(?:\.\d+)?|[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九])(万|千)?"
 _DIGITS = dict(zip("一二三四五六七八九两", [*range(1, 10), 2], strict=True))
+_DEPOSIT_AMOUNT = re.compile(
+    r"押金(?:金额|改为|更正为|调整为|一共|共计|实付|缴纳|交|缴|付|共|为|是|有|了|约|：|:)*"
+    + _NUMBER
+    + r"(?![\d笔次份成%倍天年月日]|个月|\.\d)(?:(?<=[\d千万])|(?=[元块]))[元块]?"
+)
+_PAID_DEPOSIT = re.compile(r"(?:交|付|缴|支付|缴纳|收取)了?" + _NUMBER + r"元?的?押金")
+_DEPOSIT_MONTHS = re.compile(r"押" + _NUMBER + r"(?=付[一二两三四五六七八九十\d])")
+_RENT_AS_DEPOSIT = re.compile(
+    r"押金(?:为|是|等于|按|相当于|收取|：|:)?"
+    + _NUMBER
+    + r"(?:个?月(?:的?(?:房租|租金)|(?=$|[，、。；,！!？?]))|倍的?(?:月租金?|房租|租金))"
+)
 _AMOUNTS = {
     "avg_monthly_salary": r"(?:平均应发月?工资|平均月工资|月均工资|月工资|月薪|平均工资|工资|底薪)",
     "local_avg_salary": r"(?:当地社平工资|社平工资|当地平均工资)",
@@ -56,7 +68,6 @@ _AMOUNTS = {
     "principal_promised": r"(?:借款本金|合同本金|本金|借了?|借给|借款|借出|出借)",
     "pre_deducted_fee": r"(?:预扣|预先扣除|提前扣除|砍头息|先扣了?)",
     "monthly_rent": r"(?:月租金?|房租|租金)",
-    "deposit": "押金",
     "tuition_fee": r"(?:学费|培训费|课程费)",
 }
 
@@ -169,7 +180,12 @@ def _category(text: str) -> str:
     for category, pattern in _CIVIL_CASES:
         if re.search(pattern, text):
             return category
-    if re.search(r"租房|房屋租赁|租金|房租|房东|租客|承租|出租房|退租", text):
+    if (
+        re.search(r"租房|房屋租赁|租金|月租|房租|房东|租客|承租|出租房|退租", text)
+        or _DEPOSIT_MONTHS.search(text)
+        or _DEPOSIT_AMOUNT.fullmatch(text)
+        or _PAID_DEPOSIT.fullmatch(text)
+    ):
         return LEASE
     if re.search(r"借款|借钱|借了|借贷|借条|砍头息|出借|还钱|放款|年利率|年息", text):
         return LOAN
@@ -278,6 +294,26 @@ def _extract_numbers(text: str, category: str) -> dict:
     return values
 
 
+def _lease_deposit(
+    text: str, amounts: dict, previous: CaseProfile, answering: str
+) -> float | None:
+    """只有明确的押金金额或押租关系才能确定押金，付款周期不计入押金。"""
+    paid = _DEPOSIT_AMOUNT.search(text) or _PAID_DEPOSIT.search(text)
+    if answering == "deposit" and not paid:
+        paid = re.fullmatch(r"(?:交了|付了|缴了)?" + _NUMBER + r"元?", text)
+    if paid:
+        return _number(*paid.groups())
+    months = _DEPOSIT_MONTHS.search(text) or _RENT_AS_DEPOSIT.search(text)
+    if not months and answering == "deposit":
+        months = re.fullmatch(_NUMBER + r"个?月(?:的?(?:租金|房租))?", text)
+    rent = amounts.get("monthly_rent")
+    if rent is None and previous.dispute_category == LEASE:
+        rent = previous.key_numbers.get("monthly_rent")
+    if months and isinstance(rent, (int, float)) and not isinstance(rent, bool):
+        return float(Decimal(str(rent)) * Decimal(str(_number(*months.groups()))))
+    return None
+
+
 def extract_offline(
     message: str,
     previous: CaseProfile,
@@ -372,6 +408,14 @@ def extract_offline(
             predicted.user_role if predicted.dispute_category == TRAINING else ""
         )
     extracted = _extract_numbers(text, category)
+    if category == LEASE:
+        values.pop("deposit", None)
+        deposit = _lease_deposit(text, extracted, previous, answering)
+        if deposit is not None:
+            extracted["deposit"] = deposit
+        if "押金" in text or answering == "deposit":
+            # 原话也用于后续推理，避免模型摘要将月租复述成已付押金。
+            facts = [message]
     if answering == "last_month_salary" and "avg_monthly_salary" not in extracted:
         values.pop("avg_monthly_salary", None)
     if category == LOAN and re.search(r"(?:预扣|扣除|先扣)了?一笔", text):

@@ -17,6 +17,8 @@ SLOT_EXTRACTION_PROMPT = """\
 3. key_numbers 只填本轮明确给出的量值和要素，不重复旧值。金额单位元，工龄用月，利率用小数。
    保留明确的 0 和 false。社平工资 local_avg_salary、上月工资 last_month_salary、lpr_1y、
    预扣费用均不得猜测。未告知解除原因不能把“被辞退”本身填入 termination_reason。
+   房屋租赁中，monthly_rent 是月租，deposit 是实付押金。只说月租和退还押金时省略 deposit。
+   仅凭明确押金金额，或明确押租倍数和已知月租确定押金。押二付一中押金为两个月租金。
    学费 tuition_fee、退款条件天数 refund_days、约定仲裁机构 arbitration_institution，其他开放案由
    使用简明中文键。不得把退费期限当成借款天数或工龄。合同条文里的假设场景不属于履约事实。
    教育培训合同中的就业推荐、试用期被辞退、返校限制均归入培训案。区分退费门槛与已过工作日、
